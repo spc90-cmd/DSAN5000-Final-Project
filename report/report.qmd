@@ -39,7 +39,7 @@ def short(name):
 
 ## The short answer
 
-Superstardom in the NBA is a status that rarely appears well defined in the media. NBA analysts get paid millions of dollars to sit and scrutinize which players are and are not superstars, and will still come to a different conclusion than millions of fans that are watching. The word is used to describe Unanimous MVPs as well as the best player on a fringe playoff team. Despite its ambiguity, the term holds weight: the label shapes **max contracts, trade prices, marketing budgets and TV schedules** and teams spend hundreds of millions of dollars on the mere beliefe that a player is, or will become, a **Superstar**.
+Superstardom in the NBA is a status that rarely appears well defined in the media. NBA analysts get paid millions of dollars to sit and scrutinize which players are and are not superstars, and will still come to a different conclusion than millions of fans that are watching. The word is used to describe Unanimous MVPs as well as the best player on a fringe playoff team. Despite its ambiguity, the term holds weight: the label shapes **max contracts, trade prices, marketing budgets and TV schedules** and teams spend hundreds of millions of dollars on the mere belief that a player is, or will become, a **Superstar**.
 
 
 My project looked at every NBA player who played at least 400 minutes in the six seasons from **2020-21 to 2025-26** (2,357 player-seasons) and asked the question, *"How many Superstars are there?"* with data instead of opinion. I used the clearest public verdict on who is elite, **MVP voting**, as the yardstick. The answer has three layers:
@@ -49,9 +49,8 @@ My project looked at every NBA player who played at least 400 minutes in the six
 * **About 10 to 12 players per season are "in the conversation"**: they play the kind of role and produce the kind of season that gets MVP votes.
 * **About 5 per season are near-certain** to receive votes.
 * **About 3 per season are clearly in a class of their own.**
-:::
 
-There is **no natural cutoff** between superstars and very good players. Stardom is like a cone of light on a dark night, it is not clear where light cuts to dark, but at some point it does. This report explains how we found our starts, and what it means for the people who make decisions about the stars of the NBA.
+There is **no natural cutoff** between superstars and very good players. Stardom is like a cone of light on a dark night, it is not clear where light cuts to dark, but at some point it does. This report explains how we found our stars, and what it means for the people who make decisions about the stars of the NBA.
 
 ## What was done, in plain terms
 
