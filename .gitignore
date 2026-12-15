@@ -1,0 +1,9 @@
+/.quarto/
+**/*.quarto_ipynb*
+
+# data stays out of GitHub (course requirement); both folders are linked from Google Drive
+data/raw-data/
+data/processed-data/
+
+**/*.quarto_ipynb
+.DS_Store

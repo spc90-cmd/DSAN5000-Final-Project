@@ -1,0 +1,73 @@
+# Overview of methods
+
+*AI use: the text and analysis in this section were drafted with Claude.*^[8](../../index.qmd#ref-claude_code)^
+
+## Data sources
+
+*AI use: the text and analysis in this section were drafted with Claude.*^[8](../../index.qmd#ref-claude_code)^
+
+| Source | What it provides | Access | Documentation |
+|---|---|---|---|
+| **NBA.com stats** ([stats.nba.com](https://www.nba.com/stats)) | Box-score totals and per-100-possession stats, advanced stats (usage, assist %, rebound %, PIE, ratings), scoring breakdowns, shot locations by zone, camera-based player tracking (drives, touches, passing, pull-ups, catch-and-shoot, speed, rim defence), Synergy play types, hustle stats and defended field-goal % | **API**, through the [`nba_api`](https://github.com/swar/nba_api) Python package | [`nba_api` endpoint docs](https://github.com/swar/nba_api/tree/master/docs/nba_api/stats/endpoints) |
+| **Basketball-Reference** ([basketball-reference.com](https://www.basketball-reference.com/)) | MVP voting per season: rank, first-place votes, points won, maximum points and award share | **Web scraping** with `requests` and `BeautifulSoup` | e.g. [2025-26 awards page](https://www.basketball-reference.com/awards/awards_2026.html), [robots.txt](https://www.basketball-reference.com/robots.txt) |
+
+**Why these sources.** NBA.com is the league's own statistics site and the only free source for player-tracking and Synergy play-type data, which describe *how* a player plays rather than only how much they score. `nba_api` is a widely used open-source client for its JSON endpoints: each endpoint class builds the request, sends the headers the site expects and returns the response as pandas DataFrames. Basketball-Reference is the standard public archive of award voting and the only convenient source for vote points and shares.
+
+## API collection with `nba_api` (`pull_nba.py`)
+
+*AI use: the text and analysis in this section were drafted with Claude.*^[8](../../index.qmd#ref-claude_code)^
+
+For each season the script makes **26 endpoint calls**, all for the **Regular Season**:
+
+| Short name | Endpoint | Parameters |
+|---|---|---|
+| `BaseTot`, `Base100` | `LeagueDashPlayerStats` (Base) | totals; per 100 possessions |
+| `Adv` | `LeagueDashPlayerStats` (Advanced) | totals |
+| `Scoring` | `LeagueDashPlayerStats` (Scoring) | totals |
+| `Zones` | `LeagueDashPlayerShotLocations` | by zone, totals |
+| `PT_*` (8) | `LeagueDashPtStats` | Drives, Passing, Possessions, CatchShoot, PullUpShot, Defense, Rebounding, SpeedDistance; totals |
+| `Syn_*` (11) | `SynergyPlayTypes` (offensive) | Isolation, Transition, P&R ball handler, P&R roll man, Post-up, Spot-up, Hand-off, Cut, Off-screen, Putbacks, Misc; totals |
+| `Hustle` | `LeagueHustleStatsPlayer` | totals |
+| `PtDef` | `LeagueDashPtDefend` | overall, totals |
+
+Totals are pulled rather than per-game values because rates are computed later as *count / possessions*, which needs counts.
+
+The main steps are:
+
+1. **Define the sample from the totals.** The `BaseTot` call comes first, and only players with **more than 400 minutes** in that season are kept, in every endpoint. Below about 400 minutes (roughly ten full games), per-possession rates are too noisy to describe a playing style. The same player set is used for every endpoint, so all files line up.
+2. **Polite, robust requests.** Each call waits 1.5 seconds afterwards, and a failed call (timeout, connection error, bad JSON) is retried up to four times with exponential backoff (3, 6, 12 and 24 seconds). stats.nba.com throttles fast clients and blocks most cloud and data-centre IP addresses, so the script has to run on a home or university network.
+3. **Save the raw responses.** Each endpoint's DataFrame is saved unchanged (apart from the player filter) as `data/raw-data/nba_stats/<season>/<short name>.csv`.
+4. **Build one merged file per season.** All endpoints are joined on `PLAYER_ID` into `data/raw-data/nba_skills_merged_<season>.csv`, with every column prefixed by its endpoint's short name (e.g. `Adv_USG_PCT`, `PT_Drives_DRIVES`). Only the changes needed to get exactly one row per player are made:
+   * the shot-location endpoint has a two-level header, flattened to names like `Restricted Area_FGA`;
+   * the defence endpoint calls the player id `CLOSE_DEF_PERSON_ID`, renamed to `PLAYER_ID`;
+   * Synergy returns one row per player *per team*, so the count columns (`GP`, `POSS`, `PTS`, `FGM`, `FGA`, `FGMX`) are summed for traded players, and the percentage columns, which cannot be summed, are left out of the merged file (they remain in the per-endpoint files);
+   * the defence endpoint sometimes splits a traded player into one row per listed position. These rows are combined: counts are summed, `D_FG_PCT` is recomputed from the sums, the expected FG% is weighted by attempts, and the difference is recomputed.
+   * A check stops the script if any endpoint still has more than one row per player, and an assertion checks that the merge did not change the number of players.
+
+No rates, shares or filters beyond the 400-minute cutoff are applied here. That happens on the *Data Cleaning* page, so the raw data stay as the source reports them.
+
+## Web scraping with `requests` and `BeautifulSoup` (`pull_mvp.py`)
+
+*AI use: the text and analysis in this section were drafted with Claude.*^[8](../../index.qmd#ref-claude_code)^
+
+Basketball-Reference names each award page by the year the season ends (2025-26 is `awards_2026.html`). For each season the script:
+
+1. downloads the page with `requests`, forcing UTF-8 so that names such as Jokić and Dončić are decoded correctly;
+2. finds the table with `id="mvp"` using `BeautifulSoup`. Basketball-Reference hides some tables inside HTML comments, so the script also searches the comments if the table is not found directly;
+3. reads every row, using each cell's `data-stat` attribute as the column name (e.g. `points_won`, `award_share`) and keeping the site's player id (e.g. `jokicni01`);
+4. converts numeric columns to numbers and adds a `SEASON` column.
+
+The robots.txt file allows the `/awards/` pages and asks for a crawl delay of at least 3 seconds. The script makes **one request per season (six in total)**, waits 5 seconds between them and identifies itself in the `User-Agent` header as a student project.
+
+## Tools and versions
+
+*AI use: the text and analysis in this section were drafted with Claude.*^[8](../../index.qmd#ref-claude_code)^
+
+Python 3 with `nba_api`, `pandas`, `requests` and `beautifulsoup4`. Both scripts are run from the command line (they are shown in full below, but not executed when this page is built, so the site can be rendered without network access):
+
+```bash
+pip install nba_api pandas requests beautifulsoup4
+python technical-details/data-collection/pull_nba.py            # all six seasons
+python technical-details/data-collection/pull_nba.py 2025-26    # or one season
+python technical-details/data-collection/pull_mvp.py
+```

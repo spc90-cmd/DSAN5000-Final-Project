@@ -1,0 +1,91 @@
+---
+title: "Progress log"
+---
+
+This page logs the work on the project, stage by stage, with the main decisions made at each step and the reason for them. The full code, outputs and discussion are on the linked technical pages.
+
+## To-do
+
+* [x] Link the data on Google Drive from the Data Collection and Data Cleaning pages (neither data folder goes to GitHub)
+* [x] Add `data/processed-data/` to `.gitignore`
+* [x] Update the LLM usage log
+* [x] Delete the template files (`instructions/`, `audio/`, `countries_population.csv` and the `instructions.qmd` file in each technical-details folder)
+* [ ] Check the LLM usage log and the About me section on the landing page, and edit them to match my own account
+* [ ] Check the literature-review citations against the papers
+* [ ] Set the Google Drive data folder to "Anyone with the link"
+* [ ] Commit and push to GitHub, then set up `build.sh` to deploy to Georgetown Domains
+
+## Sean Clavadetscher
+
+Solo project: all roles (data collection, cleaning, analysis, modelling, report and website).
+
+**Project contribution log:**
+
+
+
+[Data collection](data-collection/main.ipynb)
+
+* [x] Wrote `pull_nba.py`, which pulls player statistics for the 2020-21 to 2025-26 regular seasons from stats.nba.com through the `nba_api` package. Each season makes 26 endpoint calls: league player stats (totals, per 100 possessions, advanced, scoring), shot locations by zone, eight player-tracking measures (drives, passing, possessions, catch-and-shoot, pull-ups, defense, rebounding, speed/distance), all 11 offensive Synergy play types, hustle stats and defended field-goal percentage.
+* [x] Kept only players with more than 400 minutes in a season. The cutoff is set once, from the season totals, and applied to every endpoint, so every file covers the same players. Below about 400 minutes, per-possession rates are too noisy to describe a style.
+* [x] Saved each endpoint's raw response unchanged to `data/raw-data/nba_stats/<season>/`, plus one merged file per season (`nba_skills_merged_<season>.csv`, one row per player). The only changes in the merge are the ones needed for one row per player: flattening the two-level shot-zone header, renaming the defended-FG player id, summing Synergy counts over a traded player's teams, and combining the rows that the defense endpoint splits by position for some traded players. No rates are computed at this stage, so the raw data stay as the source reports them.
+* [x] Added retries with exponential backoff and a 1.5-second pause between calls, because stats.nba.com throttles fast clients and blocks most cloud IPs (the script has to run on a home or university network).
+* [x] Wrote `pull_mvp.py`, which scrapes MVP voting (points won, vote share, rank) from the Basketball-Reference award pages, because `nba_api` has no award voting. It makes one request per season with a 5-second pause, which respects the site's robots.txt crawl delay, and also checks inside HTML comments for the table. Result: `mvp_voting_2020-21_to_2025-26.csv`.
+
+[Data cleaning](data-cleaning/main.ipynb)
+
+* [x] Loaded the six merged files: 2,357 player-seasons with 500 columns. Checked that there are no duplicate player-seasons, every player has a possessions count (the denominator of every rate) and shot-zone attempts add up to total attempts.
+* [x] Missing values: the only ones that matter are in the Synergy play types, where the source leaves out a player who almost never ran that play type. Filled them with 0, since that is what an empty cell means there. The final table has no missing values.
+* [x] Converted counts to rates (per 100 of the player's own possessions, or shares of field-goal attempts and play-type possessions), so the indicators describe *how* a player plays rather than *how much*.
+* [x] Selected 18 skill indicators in six skill areas from 30 candidates: dropped efficiency and outcome measures, dropped one of each pair with |r| > 0.85, then trimmed each area to two to four indicators. The largest remaining |r| is 0.80, and 32 of the 153 pairs still correlate above 0.5, so there is shared structure for PCA without redundant pairs. The reason for each cut is written up in the [indicator dictionary](data-cleaning/indicator-dictionary.md).
+* [x] Added within-season z-scores for every indicator, because league style drifts from season to season.
+* [x] Kept points, PIE, ratings and true shooting as separate `out_` columns, outside the indicator set, so that "stars score more" is not built into the skill profiles.
+* [x] Counted values beyond |z| > 3 but kept them all. They are real, unusual players, who are exactly the players the project is about.
+* [x] Joined the MVP voting on a normalised name key (accents, punctuation and suffixes removed). All 69 vote-getters matched; the only fix needed was Jimmy Butler III (2022-23). Built the three targets: `award_share` (regression), `got_votes` (binary) and `mvp_tier` (top3 / votes / none, multiclass).
+* [x] Saved `nba_skills_clean.csv` and `nba_skills_mvp.csv` to `data/processed-data/`.
+
+[Exploratory data analysis](eda/main.ipynb)
+
+* [x] Univariate summaries and histograms for the 18 indicators. Most are right-skewed (blocks and box-outs the most) and three-point rate is bimodal (centres at 0). Tested `log1p` and square-root transforms, which bring most skewness under 0.5, and left the choice to the modelling pages as a sensitivity check.
+* [x] Season drift: one-way ANOVA across seasons is significant for 11 of the 18 indicators. The camera-tracked indicators `avg_speed` (F = 102) and `drives_100` jump in 2024-25, which looks like a change in the tracking system rather than in how players play. Showed that within-season z-scores remove the drift and min-max scaling does not, so all later pages use the z-scores.
+* [x] Correlations (Pearson): a ball-handler block and a big-man block, cutting across the six skill areas; 33 of 153 pairs above |r| = 0.5 and none above 0.81. Award share correlates most with usage (r = 0.26).
+* [x] MVP vote-getters against everyone else (Welch t-tests, and ANOVA across the three tiers): 14 of 18 indicators differ at p < 0.05, usage the most (+2.2 SD). A chi-square test shows that vote-getters are concentrated in their season's top usage quartile (p ≈ 2e-38). Inside the ballot, interior play separates the top 3 from the rest, because Jokić, Embiid and Antetokounmpo hold 12 of the 18 top-3 spots.
+* [x] Outliers: |z| > 3 flags 12% of player-seasons and the IQR rule 27.5%; 68 player-seasons are extreme on two or more indicators, 23 of them vote-getters. None removed.
+* [x] Recorded implications for modelling: use the z-scores, and use precision, recall, F1, ROC-AUC and macro F1 instead of accuracy, because only 2.9% of player-seasons get votes. Saved `eda_indicator_summary.csv`.
+
+[Unsupervised learning](unsupervised-learning/main.ipynb)
+
+* [x] PCA on the 18 z-scores: kept 4 components (Kaiser rule, 72.6% of variance). PC1 runs from perimeter to interior, PC2 measures on-ball load and creation, PC3 defensive activity and PC4 touches and disruption.
+* [x] t-SNE at perplexities 5, 30, 50 and 100, used for visualisation only. It separates small local groups more clearly than 2-D PCA, while only PCA keeps the distances between groups, so PCA scores are the clustering input.
+* [x] K-Means on the 4 PC scores, with *k* chosen by the elbow method and the silhouette score: *k* = 7 archetypes (the local silhouette peak, 0.256). On-ball creators and hub bigs hold 66 of the 69 vote-getters and all 18 top-3 finishes.
+* [x] Ward hierarchical clustering: the dendrogram supports three top-level groups (bigs, on-ball players, off-ball role players). Cross-tabulations show it agrees with K-Means at *k* = 3 (90% of player-seasons in the matching cluster) and less at *k* = 7 (73%). Compared average and complete linkage; average linkage chains into one giant cluster.
+* [x] DBSCAN (`eps` = 1.3 from the k-distance knee, `min_samples` = 8): one dense cluster plus 3.4% noise. It does not find archetypes, but the noise set holds 16 of the 18 top-3 finishes, so it works as an outlier detector for MVP-level profiles.
+* [x] Superstar-tier analysis: usage inside the creator pool has one long tail and no second bump (no gap). A second K-Means on seven load indicators inside the creator pool (*k* = 5 from the elbow) gives two small "engine" clusters (17.5 player-seasons per season, 16 of 18 top-3 finishes), and their overlap with DBSCAN noise is a core of about 5 per season. Conclusion: no separate superstar cluster; the clusters are role groups in which MVP candidates are concentrated.
+* [x] Saved `player_clusters.csv` (PC scores, t-SNE coordinates and all cluster labels, with no MVP columns, so nothing leaks into the supervised page).
+
+[Supervised learning](supervised-learning/main.ipynb)
+
+* [x] Built 27 features: 18 skill z-scores, 4 context features (games, minutes, team win %, and games short of 65 in the seasons since the 65-game rule) and 5 outcomes (PIE, true shooting, offensive, defensive and net rating). Dropped points per 100 (|r| = 0.95 with usage) and plus-minus (0.995 with net rating).
+* [x] Validation: trained on 2020-21 to 2023-24 and tested on 2024-25 and 2025-26, splitting by season because MVP voting is a contest within one season. Hyperparameters and the final model of each task were chosen by 5-fold cross-validation on the training seasons, so the test seasons were used only once.
+* [x] Feature selection: compared four feature sets with fixed models and checked random forest importances. Style alone predicts votes well above chance (logistic ROC-AUC 0.975); context adds the most (F1 0.56 to 0.71); PIE is the most important single feature. Kept all 27.
+* [x] Regression (`award_share`): compared a mean baseline, linear regression, kNN, a decision tree, a random forest and gradient boosting. Linear regression fails (test R² 0.150) because 97% of the target is zero. Gradient boosting, chosen by cross-validation, reaches test R² 0.670; the random forest reaches 0.796.
+* [x] Binary (`got_votes`): compared five classifiers against two baselines. Logistic regression is best (test F1 0.765, ROC-AUC 0.996, against F1 0.455 for the top-12 usage rule). Main drivers are PIE, team success, minutes and efficiency, and missing games under the 65-game rule.
+* [x] Multiclass (`mvp_tier`): multinomial logistic regression is best (test macro F1 0.840 against 0.467 for the usage baseline). A depth-3 decision tree shows the rules: extreme PIE decides the tier, on-ball style decides who among the productive players gets votes.
+* [x] Supervised count (predictions for every season from 6-fold cross-validation with one season per fold): about 10 players per season have a better-than-even chance of votes, about 5 have at least a 0.9 chance, and the top-3 probability drops sharply after the top 2 or 3. Only seven players reach P(top3) ≥ 0.25 in any season. Saved `supervised_predictions.csv`.
+
+[Report](../report/report.qmd)
+
+* [x] Drafted the non-technical report from the processed files and the supervised predictions: eight figures and a season-by-season table comparing the model's MVP pick with the actual MVP.
+
+Technical pages checked against the course instructions
+
+* [x] Wrote the [Data collection](data-collection/main.ipynb) page in the suggested four-part structure (introduction, methods, code, summary): data sources and documentation links, the API and scraping methods, both scripts in full with explanations, executed cells that describe the raw files (file inventory, structure, data types, missing values, MVP table checks), how the three targets come from the raw data, challenges, benchmarks and next steps.
+* [x] Added to the [Data cleaning](data-cleaning/main.ipynb) page: a missing-value heatmap before and after filling, a distributions and normalisation section (skewness, before-and-after plots of within-season standardisation), a subsetting section with a before-and-after `describe()` of raw counts against rates, a data types section (including the conversion of tied MVP ranks such as `13T`), and links to the raw and processed data. Corrected which Synergy play types are most often empty (post-ups and off-screen plays). Re-ran the notebook; the processed files came out byte-for-byte identical.
+* [x] Added a data preprocessing summary (scaling, feature selection, encoding of categorical variables, class imbalance) to the [Supervised learning](supervised-learning/main.ipynb) page.
+* [x] Removed the course-instructions block from the cleaning, EDA, unsupervised and supervised pages.
+
+[Landing page](../index.qmd) and clean-up
+
+* [x] Wrote the landing page: introduction, motivation, seven research questions linked to the pages that answer them, a literature review with nine academic citations in `assets/references.bib`, a methods overview and an About me section.
+* [x] Rewrote the [LLM usage log](llm-usage-log.qmd) to describe how Claude was used at each stage and what I decided myself.
+* [x] Clean-up: added `data/processed-data/` to `.gitignore`, removed the `instructions/` folder and its navbar item, the per-page `instructions.qmd` files, the audio files and `resources: audio` in `_quarto.yml`, and the template's sample `countries_population.csv`. Renamed the site title from the template's. Re-rendered the whole site to confirm it builds.
+* [x] Simplified every page to methods covered in the course. Removed the KMO test, Mann-Whitney and Kruskal-Wallis tests, effect sizes (Cohen's *d*, rank-biserial, eta²), Holm correction, Spearman correlation and Mahalanobis outliers from the cleaning and EDA pages; Tucker congruence, trustworthiness, Calinski-Harabasz, Davies-Bouldin, bootstrap stability, the adjusted Rand index and the Gaussian mixture from the unsupervised page; and the hurdle and ordinal models, ridge, Lasso, SVM, naive Bayes, nested leave-one-season-out CV, player-grouped CV, permutation importance, partial dependence, average precision and log loss from the supervised page. Re-ran every notebook. The processed data and cluster files came out unchanged; the supervised predictions and the report numbers were updated.

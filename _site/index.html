@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>How Many Superstars Are There in the NBA?</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./assets/gu-logo.png" rel="icon" type="image/png">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-158031087360bce0ff56dc785ce39e06.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+</head>
+
+<body class="nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">How Many Superstars Are There in the NBA?</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link active" href="./index.html" aria-current="page"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./report/report.html"> 
+<span class="menu-text">Report</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-technical-details" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Technical details</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-technical-details">    
+        <li>
+    <a class="dropdown-item" href="./technical-details/data-collection/main.html">
+ <span class="dropdown-text">Data-collection</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./technical-details/data-cleaning/main.html">
+ <span class="dropdown-text">Data-cleaning</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./technical-details/eda/main.html">
+ <span class="dropdown-text">Exploratory Data Analysis</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./technical-details/unsupervised-learning/main.html">
+ <span class="dropdown-text">Unsupervised Learning</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./technical-details/supervised-learning/main.html">
+ <span class="dropdown-text">Supervised Learning</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./technical-details/progress-log.html">
+ <span class="dropdown-text">Progress Log</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./technical-details/llm-usage-log.html">
+ <span class="dropdown-text">LLM usage Log</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction">Introduction</a></li>
+  <li><a href="#the-answer-in-one-line" id="toc-the-answer-in-one-line" class="nav-link" data-scroll-target="#the-answer-in-one-line">The answer in one line</a></li>
+  <li><a href="#about-me" id="toc-about-me" class="nav-link" data-scroll-target="#about-me">About me</a></li>
+  <li><a href="#motivation" id="toc-motivation" class="nav-link" data-scroll-target="#motivation">Motivation</a></li>
+  <li><a href="#research-questions" id="toc-research-questions" class="nav-link" data-scroll-target="#research-questions">Research questions</a></li>
+  <li><a href="#literature-review" id="toc-literature-review" class="nav-link" data-scroll-target="#literature-review">Literature review</a></li>
+  <li><a href="#the-data-and-methods-at-a-glance" id="toc-the-data-and-methods-at-a-glance" class="nav-link" data-scroll-target="#the-data-and-methods-at-a-glance">The data and methods at a glance</a></li>
+  <li><a href="#about-me-1" id="toc-about-me-1" class="nav-link" data-scroll-target="#about-me-1">About me</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">How Many Superstars Are There in the NBA?</h1>
+<p class="subtitle lead">Player styles, MVP voting and the search for a superstar tier, 2020-21 to 2025-26</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<p>“Superstar” is one of the most used words in basketball and one of the least defined. It is applied to the reigning MVP and to the best player on a fringe playoff team alike. The label still carries real weight: it shapes max contracts, trade prices, marketing budgets and national TV schedules, and teams commit hundreds of millions of dollars to the belief that a player is, or will become, a <em>Superstar</em>.</p>
+<p>This project asks the question with data instead of opinion. It describes every NBA player who played more than 400 minutes in the six regular seasons from 2020-21 to 2025-26 (2,357 player-seasons) by 18 measures of <em>how</em> they play, then asks two things:</p>
+<ol type="1">
+<li>Do superstars form their own group when players are grouped by playing style alone?</li>
+<li>Can models learn who MVP voters pick, well enough to count how many players per season are truly elite?</li>
+</ol>
+<p><strong>This site is for:</strong> The <a href="./report/report.html">Report</a> is a plain-language data story for team executives, media and curious fans. The Technical details pages (in the menu above) are for data scientists who want to check the data, code and methods behind every number.</p>
+</section>
+<section id="the-answer-in-one-line" class="level2">
+<h2 class="anchored" data-anchor-id="the-answer-in-one-line">The answer in one line</h2>
+<p>There is no separate superstar cluster: stars are the extreme end of two common roles. Counted with a model that predicts MVP voting on seasons it has never seen, the league has <strong>about a dozen players per season in the conversation, about 5 near-certain vote-getters and about 3 in a class of their own</strong>, and that top tier came from <strong>just seven players</strong> over six seasons. <a href="./report/report.html">Read the report →</a></p>
+</section>
+<section id="about-me" class="level2">
+<h2 class="anchored" data-anchor-id="about-me">About me</h2>
+<p>I’m Sean Clavadetscher, an accelerated student in the Data Science and Analytics (DSAN) program at Georgetown University. Basketball has had a deep impact on my life, I have played competitive basketball from the time I was 6 years old all the way up until now, where I am the President of Georgetown’s Men’s Club Basketball team. Basketball, just like many other team sports, needs players at all levels of the depth chart to excel at their position in order to achieve victory, yet only few receive apt amounts of public recognition for their efforts. At many points in my career as a basketball player I have felt under appreciated and at others I have felt well recognized, but never have I been considered a <em>Superstar</em>. I conducted this project in order to understand what makes a Superstar, are Superstars a group of their own or do they exist as the upper echelon of seperate respective categories.</p>
+</section>
+<section id="motivation" class="level2">
+<h2 class="anchored" data-anchor-id="motivation">Motivation</h2>
+<p>There are three reasons the question is worth answering with data.</p>
+<ul>
+<li><strong>Money follows the label.</strong> Economists have long argued that small differences in talent at the very top can produce very large differences in pay, because the best performers can serve a whole market at once<span class="citation" data-cites="rosen1981economics"><sup><a href="#ref-rosen1981economics" role="doc-biblioref">1</a></sup></span>. In the NBA this is written into the rules: the largest “supermax” extensions are open only to players with an MVP award, a Defensive Player of the Year award or an All-NBA selection. Knowing whether “superstar” marks a real gap in performance, or a point on a smooth slope, matters for how teams spend.</li>
+<li><strong>Positions no longer describe players.</strong> The traditional five positions explain less and less about how the modern game is played, and analysts have turned to clustering to define data-driven roles instead<span class="citation" data-cites="kalman2020nba"><sup><a href="#ref-kalman2020nba" role="doc-biblioref">2</a></sup></span>. If roles can be found from data, it is natural to ask whether “superstar” is one of them.</li>
+<li><strong>Recent work in soccer suggests the answer may be “no”.</strong> A 2026 study of forwards in Europe’s top five leagues found that playing styles vary along a continuum rather than falling into discrete, stable types<span class="citation" data-cites="xia2026profiling"><sup><a href="#ref-xia2026profiling" role="doc-biblioref">3</a></sup></span>. This project adapts that method to the NBA, where a few players dominate the ball and the awards.</li>
+</ul>
+</section>
+<section id="research-questions" class="level2">
+<h2 class="anchored" data-anchor-id="research-questions">Research questions</h2>
+<p>The broad question, <em>is NBA superstardom a distinct statistical tier, and if so, how many players are in it each season?</em>, breaks into seven smaller questions. Each links to the page that answers it.</p>
+<ol type="1">
+<li><strong>Which few dimensions summarise how NBA players play?</strong> Does PCA on style indicators recover interpretable axes such as perimeter against interior play, on-ball creation and defensive activity? (<a href="./technical-details/unsupervised-learning/main.html">Unsupervised learning</a>)</li>
+<li><strong>Do players fall into distinct style archetypes, and how robust are they?</strong> Do K-Means, hierarchical clustering and DBSCAN agree, and how stable are the clusters under resampling? (<a href="./technical-details/unsupervised-learning/main.html">Unsupervised learning</a>)</li>
+<li><strong>Do elite players form a cluster of their own,</strong> or do they sit at the edges of larger role groups? (<a href="./technical-details/unsupervised-learning/main.html">Unsupervised learning</a>)</li>
+<li><strong>How do MVP vote-getters differ from everyone else in style?</strong> Which indicators separate them, and which separate the top three from the rest of the ballot? (<a href="./technical-details/eda/main.html">EDA</a>)</li>
+<li><strong>What turns a star role into a star season?</strong> How much do availability, team success and production add to style when predicting MVP votes? (<a href="./technical-details/supervised-learning/main.html">Supervised learning</a>)</li>
+<li><strong>Can MVP voting be predicted for a season the model has never seen?</strong> This covers vote share (regression), receiving any votes (binary) and finishing tier (multiclass). (<a href="./technical-details/supervised-learning/main.html">Supervised learning</a>)</li>
+<li><strong>How many players per season are superstars, and is there a natural cutoff?</strong> (<a href="./report/report.html">Report</a>)</li>
+</ol>
+</section>
+<section id="literature-review" class="level2">
+<h2 class="anchored" data-anchor-id="literature-review">Literature review</h2>
+<p><strong>Player roles from data.</strong> Most basketball analytics starts from per-possession thinking: counting stats mean little until they are put on a per-possession basis, because teams play at very different paces<span class="citation" data-cites="kubatko2007starting"><sup><a href="#ref-kubatko2007starting" role="doc-biblioref">4</a></sup></span>. This project follows that advice and describes every player by rates and shares (per 100 of their own possessions, or as shares of their shot attempts) rather than totals, so that the indicators capture <em>how</em> a player plays rather than <em>how much</em>. Building on such rates,<span class="citation" data-cites="kalman2020nba"><sup><a href="#ref-kalman2020nba" role="doc-biblioref">2</a></sup></span> clustered NBA players on efficiency, opportunity and tendency measures with Gaussian mixture models and proposed nine data-driven positions in place of the traditional five, then used those roles to model lineup efficiency. Their work shows that style clustering finds meaningful roles, but it does not ask whether the best players form a role of their own.</p>
+<p><strong>The reference study.</strong> The closest model for this project is<span class="citation" data-cites="xia2026profiling"><sup><a href="#ref-xia2026profiling" role="doc-biblioref">3</a></sup></span>, who profiled 381 forward player-seasons from Europe’s top five soccer leagues. They kept outcome statistics (goals, expected goals) out of the clustering and used only 16 “process” style indicators, standardised with z-scores. PCA retained three components, and K-Means on the component scores found its best silhouette at only two clusters, with every solution of three or more clusters below 0.30. Fuzzy memberships were low, and the five-region solution did not replicate across seasons, so the authors concluded that forward styles form a continuum and treated their regions as a communication device rather than a taxonomy. This project borrows the design (style inputs only, z-scores, PCA then clustering, outcomes held out to check the clusters afterwards) and asks the same question of NBA stars.</p>
+<p><strong>Methods.</strong> Choosing the number of clusters relies on the elbow method and the silhouette coefficient<span class="citation" data-cites="rousseeuw1987silhouettes"><sup><a href="#ref-rousseeuw1987silhouettes" role="doc-biblioref">5</a></sup></span>, which compares how close each point is to its own cluster with how close it is to the nearest other cluster. t-SNE<span class="citation" data-cites="vandermaaten2008visualizing"><sup><a href="#ref-vandermaaten2008visualizing" role="doc-biblioref">6</a></sup></span> is used to draw a two-dimensional style map that keeps local neighbourhoods, and DBSCAN<span class="citation" data-cites="ester1996density"><sup><a href="#ref-ester1996density" role="doc-biblioref">7</a></sup></span> is used because it can label unusual points as noise instead of forcing them into a cluster, which makes it a natural detector for extreme, MVP-level profiles.</p>
+<p><strong>Why awards are a reference, not the truth.</strong> The superstar effect described by<span class="citation" data-cites="rosen1981economics"><sup><a href="#ref-rosen1981economics" role="doc-biblioref">1</a></sup></span> is about market recognition as much as talent, and MVP voting is that recognition in its clearest public form. It also reflects team record and narrative. For that reason, MVP voting is kept out of every clustering input and used only to check the clusters and as a supervised target, and disagreements between the models and the voters are treated as findings in their own right.</p>
+</section>
+<section id="the-data-and-methods-at-a-glance" class="level2">
+<h2 class="anchored" data-anchor-id="the-data-and-methods-at-a-glance">The data and methods at a glance</h2>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Step</th>
+<th>What was done</th>
+<th>Page</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Collection</td>
+<td>26 <code>nba_api</code> endpoints per season from stats.nba.com, plus MVP voting scraped from Basketball-Reference</td>
+<td><a href="./technical-details/data-collection/main.html">Data collection</a></td>
+</tr>
+<tr class="even">
+<td>Cleaning</td>
+<td>Counts turned into rates; 18 style indicators chosen from 30 candidates; within-season z-scores; MVP votes joined for all 69 vote-getters</td>
+<td><a href="./technical-details/data-cleaning/main.html">Data cleaning</a></td>
+</tr>
+<tr class="odd">
+<td>Exploration</td>
+<td>Distributions, season drift in tracking data, correlations, statistical tests of vote-getters against the field</td>
+<td><a href="./technical-details/eda/main.html">EDA</a></td>
+</tr>
+<tr class="even">
+<td>Unsupervised</td>
+<td>PCA (4 components), t-SNE, K-Means (7 archetypes), Ward hierarchical clustering, DBSCAN, and a search for a superstar tier inside the creator pool</td>
+<td><a href="./technical-details/unsupervised-learning/main.html">Unsupervised learning</a></td>
+</tr>
+<tr class="odd">
+<td>Supervised</td>
+<td>Linear and logistic regression, KNN, decision trees, random forests and gradient boosting for MVP vote share, receiving votes and finishing tier, trained on four seasons and tested on the two most recent</td>
+<td><a href="./technical-details/supervised-learning/main.html">Supervised learning</a></td>
+</tr>
+<tr class="even">
+<td>Story</td>
+<td>Findings and their meaning for teams, media and fans</td>
+<td><a href="./report/report.html">Report</a></td>
+</tr>
+</tbody>
+</table>
+<p>All work is in Python (<code>pandas</code>, <code>scikit-learn</code>, <code>nba_api</code>, <code>matplotlib</code>). The <a href="./technical-details/progress-log.html">Progress log</a> records each stage and its decisions, and the <a href="./technical-details/llm-usage-log.html">LLM usage log</a> records how AI tools were used.</p>
+</section>
+<section id="about-me-1" class="level2">
+<h2 class="anchored" data-anchor-id="about-me-1">About me</h2>
+<p>I’m Sean Clavadetscher, a student in the Data Science and Analytics (DSAN) program at Georgetown University. This is my final project for DSAN 5000, Data Science and Analytics.</p>
+</section>
+<section id="references" class="level2">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<div id="refs" class="references csl-bib-body" data-entry-spacing="0" data-line-spacing="2" role="list">
+<div id="ref-rosen1981economics" class="csl-entry" role="listitem">
+<div class="csl-left-margin">1. </div><div class="csl-right-inline">Rosen, S. The economics of superstars. <em>The American Economic Review</em> <strong>71</strong>, 845–858 (1981).</div>
+</div>
+<div id="ref-kalman2020nba" class="csl-entry" role="listitem">
+<div class="csl-left-margin">2. </div><div class="csl-right-inline">Kalman, S. &amp; Bosch, J. <span>NBA</span> lineup analysis on clustered player tendencies: A new approach to the positions of basketball &amp; modeling lineup efficiency of soft lineup aggregates. in <em>MIT sloan sports analytics conference</em> (2020).</div>
+</div>
+<div id="ref-xia2026profiling" class="csl-entry" role="listitem">
+<div class="csl-left-margin">3. </div><div class="csl-right-inline">Xia, Cao &amp; Ye. Profiling forward playing styles in big five <span>European</span> football leagues through <span>PCA</span> and cluster analysis. <em>Scientific Reports</em> (2026) doi:<a href="https://doi.org/10.1038/s41598-026-73060-2">10.1038/s41598-026-73060-2</a>.</div>
+</div>
+<div id="ref-kubatko2007starting" class="csl-entry" role="listitem">
+<div class="csl-left-margin">4. </div><div class="csl-right-inline">Kubatko, J., Oliver, D., Pelton, K. &amp; Rosenbaum, D. T. A starting point for analyzing basketball statistics. <em>Journal of Quantitative Analysis in Sports</em> <strong>3</strong>, (2007).</div>
+</div>
+<div id="ref-rousseeuw1987silhouettes" class="csl-entry" role="listitem">
+<div class="csl-left-margin">5. </div><div class="csl-right-inline">Rousseeuw, P. J. Silhouettes: A graphical aid to the interpretation and validation of cluster analysis. <em>Journal of Computational and Applied Mathematics</em> <strong>20</strong>, 53–65 (1987).</div>
+</div>
+<div id="ref-vandermaaten2008visualizing" class="csl-entry" role="listitem">
+<div class="csl-left-margin">6. </div><div class="csl-right-inline">Maaten, L. van der &amp; Hinton, G. Visualizing data using t-<span>SNE</span>. <em>Journal of Machine Learning Research</em> <strong>9</strong>, 2579–2605 (2008).</div>
+</div>
+<div id="ref-ester1996density" class="csl-entry" role="listitem">
+<div class="csl-left-margin">7. </div><div class="csl-right-inline">Ester, M., Kriegel, H.-P., Sander, J. &amp; Xu, X. A density-based algorithm for discovering clusters in large spatial databases with noise. in <em>Proceedings of the second international conference on knowledge discovery and data mining (KDD-96)</em> 226–231 (1996).</div>
+</div>
+<div id="ref-claude_code" class="csl-entry" role="listitem">
+<div class="csl-left-margin">8. </div><div class="csl-right-inline"><span class="nocase">Claude (Anthropic), used through Claude Code, December 2026, claude.ai. See the LLM usage log for what it was used for.</span></div>
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

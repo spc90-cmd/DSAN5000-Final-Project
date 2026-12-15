@@ -1,0 +1,74 @@
+---
+title: "How Many Superstars Are There in the NBA?"
+subtitle: "Player styles, MVP voting and the search for a superstar tier, 2020-21 to 2025-26"
+nocite: |
+  @claude_code
+---
+
+## Introduction
+
+Superstars in the NBA are highly discussed year to year, players are gain and lose this title over time, yet if one were to ask how to define a superstar, many different definitions would come to light in order to describe these basketball players of the highest echcelon. The word is used to describe Unanimous MVPs as well as the best player on a fringe playoff team. Despite its ambiguity, the term holds weight: the label shapes **max contracts, trade prices, marketing budgets and TV schedules** and teams spend hundreds of millions of dollars on the mere beliefe that a player is, or will become, a **Superstar**.
+
+This project asks the question with data instead of opinion. It describes every NBA player who played more than 400 minutes in the six regular seasons from 2020-21 to 2025-26 (2,357 player-seasons) by 18 measures of *how* they play, then asks two things:
+
+1. Do superstars form their own group when players are grouped by playing style alone?
+2. Can models learn who MVP voters pick, well enough to count how many players per season are truly elite?
+
+**This site is for:** The [Report](report/report.qmd) is a plain-language data story for team executives, media and curious fans. The Technical details pages (in the menu above) are for data scientists who want to check the data, code and methods behind every number.
+
+## The answer in one line
+There is no separate superstar cluster: stars are the extreme end of two common roles. Counted with a model that predicts MVP voting on seasons it has never seen, the league has **about a dozen players per season in the conversation, about 5 near-certain vote-getters and about 3 in a class of their own**, and that top tier came from **just seven players** over six seasons. [Read the report →](report/report.qmd)
+
+## About me
+
+I'm Sean Clavadetscher, an accelerated student in the Data Science and Analytics (DSAN) program at Georgetown University. Basketball has had a deep impact on my life, I have played competitive basketball from the time I was 6 years old all the way up until now, where I am the President of Georgetown's Men's Club Basketball team. Basketball, just like many other team sports, needs players at all levels of the depth chart to excel at their position in order to achieve victory, yet only few receive apt amounts of public recognition for their efforts. At many points in my career as a basketball player I have felt under appreciated and at others I have felt well recognized, but never have I been considered a *Superstar*. I conducted this project in order to understand what makes a Superstar, are Superstars a group of their own or do they exist as the upper echelon of seperate respective categories. 
+
+## Motivation
+
+There are three reasons the question is worth answering with data.
+
+* **Money follows the label.** Economists have long argued that small differences in talent at the very top can produce very large differences in pay, because the best performers can serve a whole market at once [@rosen1981economics]. In the NBA this is written into the rules: the largest "supermax" extensions are open only to players with an MVP award, a Defensive Player of the Year award or an All-NBA selection. Knowing whether "superstar" marks a real gap in performance, or a point on a smooth slope, matters for how teams spend.
+* **Positions no longer describe players.** The traditional five positions explain less and less about how the modern game is played, and analysts have turned to clustering to define data-driven roles instead [@kalman2020nba]. If roles can be found from data, it is natural to ask whether "superstar" is one of them.
+* **Recent work in soccer suggests the answer may be "no".** A 2026 study of forwards in Europe's top five leagues found that playing styles vary along a continuum rather than falling into discrete, stable types [@xia2026profiling]. This project adapts that method to the NBA, where a few players dominate the ball and the awards.
+
+## Research questions
+
+The broad question, *is NBA superstardom a distinct statistical tier, and if so, how many players are in it each season?*, breaks into seven smaller questions. Each links to the page that answers it.
+
+1. **Which few dimensions summarise how NBA players play?** Does PCA on style indicators recover interpretable axes such as perimeter against interior play, on-ball creation and defensive activity? ([Unsupervised learning](technical-details/unsupervised-learning/main.ipynb))
+2. **Do players fall into distinct style archetypes, and how robust are they?** Do K-Means, hierarchical clustering and DBSCAN agree, and how stable are the clusters under resampling? ([Unsupervised learning](technical-details/unsupervised-learning/main.ipynb))
+3. **Do elite players form a cluster of their own,** or do they sit at the edges of larger role groups? ([Unsupervised learning](technical-details/unsupervised-learning/main.ipynb))
+4. **How do MVP vote-getters differ from everyone else in style?** Which indicators separate them, and which separate the top three from the rest of the ballot? ([EDA](technical-details/eda/main.ipynb))
+5. **What turns a star role into a star season?** How much do availability, team success and production add to style when predicting MVP votes? ([Supervised learning](technical-details/supervised-learning/main.ipynb))
+6. **Can MVP voting be predicted for a season the model has never seen?** This covers vote share (regression), receiving any votes (binary) and finishing tier (multiclass). ([Supervised learning](technical-details/supervised-learning/main.ipynb))
+7. **How many players per season are superstars, and is there a natural cutoff?** ([Report](report/report.qmd))
+
+## Literature review
+
+**Player roles from data.** Most basketball analytics starts from per-possession thinking: counting stats mean little until they are put on a per-possession basis, because teams play at very different paces [@kubatko2007starting]. This project follows that advice and describes every player by rates and shares (per 100 of their own possessions, or as shares of their shot attempts) rather than totals, so that the indicators capture *how* a player plays rather than *how much*. Building on such rates, @kalman2020nba clustered NBA players on efficiency, opportunity and tendency measures with Gaussian mixture models and proposed nine data-driven positions in place of the traditional five, then used those roles to model lineup efficiency. Their work shows that style clustering finds meaningful roles, but it does not ask whether the best players form a role of their own.
+
+**The reference study.** The closest model for this project is @xia2026profiling, who profiled 381 forward player-seasons from Europe's top five soccer leagues. They kept outcome statistics (goals, expected goals) out of the clustering and used only 16 "process" style indicators, standardised with z-scores. PCA retained three components, and K-Means on the component scores found its best silhouette at only two clusters, with every solution of three or more clusters below 0.30. Fuzzy memberships were low, and the five-region solution did not replicate across seasons, so the authors concluded that forward styles form a continuum and treated their regions as a communication device rather than a taxonomy. This project borrows the design (style inputs only, z-scores, PCA then clustering, outcomes held out to check the clusters afterwards) and asks the same question of NBA stars.
+
+**Methods.** Choosing the number of clusters relies on the elbow method and the silhouette coefficient [@rousseeuw1987silhouettes], which compares how close each point is to its own cluster with how close it is to the nearest other cluster. t-SNE [@vandermaaten2008visualizing] is used to draw a two-dimensional style map that keeps local neighbourhoods, and DBSCAN [@ester1996density] is used because it can label unusual points as noise instead of forcing them into a cluster, which makes it a natural detector for extreme, MVP-level profiles.
+
+**Why awards are a reference, not the truth.** The superstar effect described by @rosen1981economics is about market recognition as much as talent, and MVP voting is that recognition in its clearest public form. It also reflects team record and narrative. For that reason, MVP voting is kept out of every clustering input and used only to check the clusters and as a supervised target, and disagreements between the models and the voters are treated as findings in their own right.
+
+## The data and methods at a glance
+
+| Step | What was done | Page |
+|---|---|---|
+| Collection | 26 `nba_api` endpoints per season from stats.nba.com, plus MVP voting scraped from Basketball-Reference | [Data collection](technical-details/data-collection/main.ipynb) |
+| Cleaning | Counts turned into rates; 18 style indicators chosen from 30 candidates; within-season z-scores; MVP votes joined for all 69 vote-getters | [Data cleaning](technical-details/data-cleaning/main.ipynb) |
+| Exploration | Distributions, season drift in tracking data, correlations, statistical tests of vote-getters against the field | [EDA](technical-details/eda/main.ipynb) |
+| Unsupervised | PCA (4 components), t-SNE, K-Means (7 archetypes), Ward hierarchical clustering, DBSCAN, and a search for a superstar tier inside the creator pool | [Unsupervised learning](technical-details/unsupervised-learning/main.ipynb) |
+| Supervised | Linear and logistic regression, KNN, decision trees, random forests and gradient boosting for MVP vote share, receiving votes and finishing tier, trained on four seasons and tested on the two most recent | [Supervised learning](technical-details/supervised-learning/main.ipynb) |
+| Story | Findings and their meaning for teams, media and fans | [Report](report/report.qmd) |
+
+All work is in Python (`pandas`, `scikit-learn`, `nba_api`, `matplotlib`). The [Progress log](technical-details/progress-log.qmd) records each stage and its decisions, and the [LLM usage log](technical-details/llm-usage-log.qmd) records how AI tools were used.
+
+
+
+## References
+
+::: {#refs}
+:::

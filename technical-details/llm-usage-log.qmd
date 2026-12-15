@@ -1,0 +1,41 @@
+---
+title: "LLM usage log"
+---
+
+This page records how AI tools were used in this project, as the course requires. In short: I used **Claude (Anthropic)** throughout my project to aid and assist me in bringing this idea to life.
+
+Citation key for Claude in `assets/references.bib`: `@claude_code`.
+
+
+
+### Planning and brainstorming
+
+* Before writing any code, I planned each stage out on paper, similar to how we had to in Homework 4. I had the idea for the project that I wanted to do, but wanted to make sure that each of the requirements could be met by exploring this idea of NBA superstars: Claude helped me to confirm that the paper that I based this project off of had sufficient amount of crossover with this project. 
+* Found the literature that helped me turn the topic into a project brief: the research question and sub-questions, candidate targets, and pitfalls to avoid (such as circular definitions of "superstar").
+* Compiled a checklist of the course requirements from the template's instruction pages.
+
+### Coding
+
+* Recommended packages and functions within certain packages when I was trying to complete a task
+* Helped to fix any bugs or error messages that would pop up along the way
+* Recommended alternative options where code could be organized/written in a more efficient manner
+* Put comments on what was happening in the code
+
+
+
+### Report and website
+* The Literature found was found and summarized using Claude. Summaries of these are articles were concatenated together to come up with the Methods and the Literature review portions of the Home page
+* Helped me label figures in the report
+* Helped me add in Markdown emphasis notation, bolding and italicizing, in order to make key points pop
+* Helped make tables out of bullet pointed information in Markdown so that I could effectively visualize to the viewer how different things were related to each other
+* For  each of the technical portions under Technical Details, I used AI to draft the text portions used throughout each page
+* As this was my first independent technical report I had AI help me structure each of the technical sections to be in the best academic format
+
+
+
+
+
+## References
+
+::: {#refs}
+:::

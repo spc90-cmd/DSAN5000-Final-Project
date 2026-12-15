@@ -1,0 +1,2880 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Data Cleaning – How Many Superstars Are There in the NBA?</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../assets/gu-logo.png" rel="icon" type="image/png">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-158031087360bce0ff56dc785ce39e06.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">How Many Superstars Are There in the NBA?</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../report/report.html"> 
+<span class="menu-text">Report</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-technical-details" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Technical details</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-technical-details">    
+        <li>
+    <a class="dropdown-item" href="../../technical-details/data-collection/main.html">
+ <span class="dropdown-text">Data-collection</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../technical-details/data-cleaning/main.html">
+ <span class="dropdown-text">Data-cleaning</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../technical-details/eda/main.html">
+ <span class="dropdown-text">Exploratory Data Analysis</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../technical-details/unsupervised-learning/main.html">
+ <span class="dropdown-text">Unsupervised Learning</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../technical-details/supervised-learning/main.html">
+ <span class="dropdown-text">Supervised Learning</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../technical-details/progress-log.html">
+ <span class="dropdown-text">Progress Log</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../technical-details/llm-usage-log.html">
+ <span class="dropdown-text">LLM usage Log</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#introduction-and-motivation" id="toc-introduction-and-motivation" class="nav-link active" data-scroll-target="#introduction-and-motivation">Introduction and motivation</a></li>
+  <li><a href="#overview-of-methods" id="toc-overview-of-methods" class="nav-link" data-scroll-target="#overview-of-methods">Overview of methods</a></li>
+  <li><a href="#code" id="toc-code" class="nav-link" data-scroll-target="#code">Code</a>
+  <ul class="collapse">
+  <li><a href="#load-the-raw-data" id="toc-load-the-raw-data" class="nav-link" data-scroll-target="#load-the-raw-data">Load the raw data</a></li>
+  <li><a href="#structural-checks" id="toc-structural-checks" class="nav-link" data-scroll-target="#structural-checks">Structural checks</a></li>
+  <li><a href="#missing-data" id="toc-missing-data" class="nav-link" data-scroll-target="#missing-data">Missing data</a></li>
+  <li><a href="#build-the-candidate-indicators" id="toc-build-the-candidate-indicators" class="nav-link" data-scroll-target="#build-the-candidate-indicators">Build the candidate indicators</a></li>
+  <li><a href="#choose-the-indicators" id="toc-choose-the-indicators" class="nav-link" data-scroll-target="#choose-the-indicators">Choose the indicators</a></li>
+  <li><a href="#outliers" id="toc-outliers" class="nav-link" data-scroll-target="#outliers">Outliers</a></li>
+  <li><a href="#distributions-normalisation-and-scaling" id="toc-distributions-normalisation-and-scaling" class="nav-link" data-scroll-target="#distributions-normalisation-and-scaling">Distributions, normalisation and scaling</a></li>
+  <li><a href="#assemble-the-clean-table" id="toc-assemble-the-clean-table" class="nav-link" data-scroll-target="#assemble-the-clean-table">Assemble the clean table</a></li>
+  <li><a href="#subsetting-the-data-and-before-and-after-comparison" id="toc-subsetting-the-data-and-before-and-after-comparison" class="nav-link" data-scroll-target="#subsetting-the-data-and-before-and-after-comparison">Subsetting the data and before-and-after comparison</a></li>
+  <li><a href="#join-the-mvp-voting" id="toc-join-the-mvp-voting" class="nav-link" data-scroll-target="#join-the-mvp-voting">Join the MVP voting</a></li>
+  <li><a href="#data-types-and-formatting" id="toc-data-types-and-formatting" class="nav-link" data-scroll-target="#data-types-and-formatting">Data types and formatting</a></li>
+  <li><a href="#indicator-dictionary" id="toc-indicator-dictionary" class="nav-link" data-scroll-target="#indicator-dictionary">Indicator dictionary</a></li>
+  </ul></li>
+  <li><a href="#summary-and-interpretation" id="toc-summary-and-interpretation" class="nav-link" data-scroll-target="#summary-and-interpretation">Summary and interpretation</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Data Cleaning</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="introduction-and-motivation" class="level1">
+<h1>Introduction and motivation</h1>
+<p><em>AI use: the text and analysis in this section were drafted with Claude.</em><sup><a href="../../index.html#ref-claude_code">8</a></sup></p>
+<p>The raw pull (see <em>Data Collection</em>) gives one row per player-season for 2020-21 to 2025-26, with about 500 columns from 26 stats.nba.com endpoints, for every player with more than 400 minutes. That is far too wide, and most of the columns are raw counts, so a player who simply plays more looks “better” at everything.</p>
+<p>This page turns the raw pull into two analysis-ready tables:</p>
+<ol type="1">
+<li><strong><code>nba_skills_clean.csv</code></strong>: one row per player-season, with <strong>18 skill indicators</strong> across six skill areas, all as per-100-possession rates or shares, plus their within-season z-scores. A further 12 candidate indicators and the outcome columns (points, PIE, ratings) are kept as separate, clearly named columns.</li>
+<li><strong><code>nba_skills_mvp.csv</code></strong>: the same table joined to Basketball-Reference MVP voting, with three targets (regression, binary and multiclass).</li>
+</ol>
+<p><strong>Input:</strong> the raw files from the <a href="../../technical-details/data-collection/main.html">Data Collection</a> page in <code>data/raw-data/</code> (six <code>nba_skills_merged_&lt;season&gt;.csv</code> files and <code>mvp_voting_2020-21_to_2025-26.csv</code>). They are only read, never changed. <strong>Output:</strong> the files above in <code>data/processed-data/</code>, which every later page reads. Links to both folders are in the summary at the end of the page.</p>
+<p>Like any cleaning step this one is iterative. If the clusters in later sections look noisy, the minutes cutoff and the indicator list are the first things to revisit, and both are set in one place below.</p>
+</section>
+<section id="overview-of-methods" class="level1">
+<h1>Overview of methods</h1>
+<p><em>AI use: the text and analysis in this section were drafted with Claude.</em><sup><a href="../../index.html#ref-claude_code">8</a></sup></p>
+<ul>
+<li><strong>Subsetting.</strong> Rows: players with more than 400 minutes (set at collection), plus a <code>min_1000</code> flag for a stricter sample. Columns: from 500 raw columns to the identifiers, the 18 selected indicators, their z-scores, 12 candidates kept for robustness checks, and a few outcome columns.</li>
+<li><strong>Missing data.</strong> Apart from a few unused shooting-percentage columns, the only empty cells are in the Synergy play-type columns. Synergy leaves out a player who ran too few possessions of a play type, so an empty cell means “almost never”, and is filled with 0.</li>
+<li><strong>Rate conversion.</strong> Counts are turned into rates so that indicators describe <em>how</em> a player plays, not <em>how much</em>: tracking and hustle counts become per 100 of the player’s own possessions (<code>100 × count / Adv_POSS</code>), shot locations become shares of field-goal attempts, and Synergy possessions become shares of the player’s Synergy possessions. Percentages that NBA.com already reports as rates (usage, assist %, rebound %) are used as they are.</li>
+<li><strong>Indicator selection.</strong> I start from the 30 columns named in the project’s skill-to-stat map, then (1) leave out anything that measures <em>outcome</em> or efficiency rather than style, (2) drop one of every pair with |r| &gt; 0.85, and (3) trim each skill area to two to four indicators. A correlation matrix of what remains checks that the indicators still share structure for PCA without any near-duplicate pairs.</li>
+<li><strong>Season standardization.</strong> League style drifts (three-point rates rise every year), so each indicator also gets a z-score computed <em>within its season</em>: <span class="math inline">\(z = (x - \bar x_{season}) / s_{season}\)</span>.</li>
+<li><strong>Data types.</strong> Identifiers and labels are text, counts integers, rates floats, flags booleans. Columns are renamed to short snake-case names, Basketball-Reference’s text ranks (<code>13T</code> for ties) become integers, and the multiclass target is stored as a text label with three ordered levels.</li>
+<li><strong>MVP join.</strong> Names are matched after removing accents, punctuation and suffixes such as “Jr.” and “III”. Players without votes get a vote share of 0.</li>
+</ul>
+</section>
+<section id="code" class="level1">
+<h1>Code</h1>
+<p><em>AI use: the text and analysis in this section were drafted with Claude.</em><sup><a href="../../index.html#ref-claude_code">8</a></sup></p>
+<section id="load-the-raw-data" class="level2">
+<h2 class="anchored" data-anchor-id="load-the-raw-data">Load the raw data</h2>
+<p><em>AI use: the text and analysis in this section were drafted with Claude.</em><sup><a href="../../index.html#ref-claude_code">8</a></sup></p>
+<div id="357a81e3" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-14T23:02:23.710253Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-14T23:02:23.709437Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-14T23:02:25.287146Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-14T23:02:25.286211Z&quot;}}" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> glob, re, unicodedata</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> matplotlib.colors <span class="im">import</span> LinearSegmentedColormap</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>pd.set_option(<span class="st">"display.max_columns"</span>, <span class="dv">40</span>)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>plt.rcParams.update({<span class="st">"figure.dpi"</span>: <span class="dv">110</span>, <span class="st">"axes.spines.top"</span>: <span class="va">False</span>, <span class="st">"axes.spines.right"</span>: <span class="va">False</span>,</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"axes.edgecolor"</span>: <span class="st">"#666666"</span>, <span class="st">"axes.labelcolor"</span>: <span class="st">"#191919"</span>,</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"xtick.color"</span>: <span class="st">"#666666"</span>, <span class="st">"ytick.color"</span>: <span class="st">"#666666"</span>})</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>BLUE, ORANGE, RED, GRAY <span class="op">=</span> <span class="st">"#257de0"</span>, <span class="st">"#f47230"</span>, <span class="st">"#ec4647"</span>, <span class="st">"#efefef"</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>DARK_BLUE <span class="op">=</span> <span class="st">"#0d4f9c"</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>ROOT <span class="op">=</span> Path(<span class="st">"../.."</span>)</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>RAW <span class="op">=</span> ROOT <span class="op">/</span> <span class="st">"data"</span> <span class="op">/</span> <span class="st">"raw-data"</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>OUT <span class="op">=</span> ROOT <span class="op">/</span> <span class="st">"data"</span> <span class="op">/</span> <span class="st">"processed-data"</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>OUT.mkdir(parents<span class="op">=</span><span class="va">True</span>, exist_ok<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>MIN_STRICT <span class="op">=</span> <span class="dv">1000</span>   <span class="co"># minutes for the optional "min_1000" filter flag</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>files <span class="op">=</span> <span class="bu">sorted</span>(glob.glob(<span class="bu">str</span>(RAW <span class="op">/</span> <span class="st">"nba_skills_merged_*.csv"</span>)))</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>raw <span class="op">=</span> pd.concat([pd.read_csv(f) <span class="cf">for</span> f <span class="kw">in</span> files], ignore_index<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>mvp_raw <span class="op">=</span> pd.read_csv(RAW <span class="op">/</span> <span class="st">"mvp_voting_2020-21_to_2025-26.csv"</span>)</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span><span class="bu">len</span>(files)<span class="sc">}</span><span class="ss"> season files, </span><span class="sc">{</span>raw<span class="sc">.</span>shape[<span class="dv">0</span>]<span class="sc">:,}</span><span class="ss"> player-seasons, </span><span class="sc">{</span>raw<span class="sc">.</span>shape[<span class="dv">1</span>]<span class="sc">}</span><span class="ss"> columns"</span>)</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>raw.groupby(<span class="st">"SEASON"</span>).size().rename(<span class="st">"players"</span>).to_frame().T</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>6 season files, 2,357 player-seasons, 500 columns</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="1">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">SEASON</th>
+<th data-quarto-table-cell-role="th">2020-21</th>
+<th data-quarto-table-cell-role="th">2021-22</th>
+<th data-quarto-table-cell-role="th">2022-23</th>
+<th data-quarto-table-cell-role="th">2023-24</th>
+<th data-quarto-table-cell-role="th">2024-25</th>
+<th data-quarto-table-cell-role="th">2025-26</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">players</th>
+<td>378</td>
+<td>396</td>
+<td>388</td>
+<td>385</td>
+<td>401</td>
+<td>409</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div id="ceb2bee5" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-14T23:02:25.292926Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-14T23:02:25.292748Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-14T23:02:25.301150Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-14T23:02:25.300173Z&quot;}}" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>raw[[<span class="st">"SEASON"</span>, <span class="st">"PLAYER_NAME"</span>, <span class="st">"TEAM_ABBREVIATION"</span>, <span class="st">"BaseTot_MIN"</span>, <span class="st">"Adv_POSS"</span>,</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>     <span class="st">"Adv_USG_PCT"</span>, <span class="st">"PT_Drives_DRIVES"</span>, <span class="st">"Hustle_DEFLECTIONS"</span>, <span class="st">"Syn_Isolation_POSS"</span>]].head()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="2">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">SEASON</th>
+<th data-quarto-table-cell-role="th">PLAYER_NAME</th>
+<th data-quarto-table-cell-role="th">TEAM_ABBREVIATION</th>
+<th data-quarto-table-cell-role="th">BaseTot_MIN</th>
+<th data-quarto-table-cell-role="th">Adv_POSS</th>
+<th data-quarto-table-cell-role="th">Adv_USG_PCT</th>
+<th data-quarto-table-cell-role="th">PT_Drives_DRIVES</th>
+<th data-quarto-table-cell-role="th">Hustle_DEFLECTIONS</th>
+<th data-quarto-table-cell-role="th">Syn_Isolation_POSS</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>2020-21</td>
+<td>Aaron Gordon</td>
+<td>DEN</td>
+<td>1383.780000</td>
+<td>2868</td>
+<td>0.204</td>
+<td>228</td>
+<td>51</td>
+<td>26.0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>2020-21</td>
+<td>Aaron Holiday</td>
+<td>IND</td>
+<td>1176.086667</td>
+<td>2560</td>
+<td>0.189</td>
+<td>383</td>
+<td>97</td>
+<td>25.0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>2020-21</td>
+<td>Aaron Nesmith</td>
+<td>BOS</td>
+<td>668.731667</td>
+<td>1409</td>
+<td>0.133</td>
+<td>73</td>
+<td>24</td>
+<td>NaN</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>2020-21</td>
+<td>Al Horford</td>
+<td>BOS</td>
+<td>781.755000</td>
+<td>1639</td>
+<td>0.221</td>
+<td>55</td>
+<td>33</td>
+<td>25.0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>2020-21</td>
+<td>Al-Farouq Aminu</td>
+<td>CHI</td>
+<td>434.140000</td>
+<td>887</td>
+<td>0.138</td>
+<td>38</td>
+<td>33</td>
+<td>NaN</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</section>
+<section id="structural-checks" class="level2">
+<h2 class="anchored" data-anchor-id="structural-checks">Structural checks</h2>
+<p><em>AI use: the text and analysis in this section were drafted with Claude.</em><sup><a href="../../index.html#ref-claude_code">8</a></sup></p>
+<p>Before changing anything, check that the merge in the collection step produced one row per player per season, that every player has a possessions count (it is the denominator for every rate), and that the shot-zone attempts add up to total field-goal attempts.</p>
+<div id="5f604d24" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-14T23:02:25.303136Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-14T23:02:25.302991Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-14T23:02:25.316543Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-14T23:02:25.315793Z&quot;}}" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>zone_cols <span class="op">=</span> [<span class="st">"Zones_Restricted Area_FGA"</span>, <span class="st">"Zones_In The Paint (Non-RA)_FGA"</span>, <span class="st">"Zones_Mid-Range_FGA"</span>,</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>             <span class="st">"Zones_Left Corner 3_FGA"</span>, <span class="st">"Zones_Right Corner 3_FGA"</span>, <span class="st">"Zones_Above the Break 3_FGA"</span>,</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>             <span class="st">"Zones_Backcourt_FGA"</span>]</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>zone_total <span class="op">=</span> raw[zone_cols].<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>checks <span class="op">=</span> {</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">"duplicate (season, player) rows"</span>: raw.duplicated([<span class="st">"SEASON"</span>, <span class="st">"PLAYER_ID"</span>]).<span class="bu">sum</span>(),</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">"players with POSS missing or 0"</span>: (raw[<span class="st">"Adv_POSS"</span>].fillna(<span class="dv">0</span>) <span class="op">&lt;=</span> <span class="dv">0</span>).<span class="bu">sum</span>(),</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">"min minutes"</span>: raw[<span class="st">"BaseTot_MIN"</span>].<span class="bu">min</span>().<span class="bu">round</span>(<span class="dv">1</span>),</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">"rows where zone FGA != total FGA"</span>: (zone_total <span class="op">!=</span> raw[<span class="st">"BaseTot_FGA"</span>]).<span class="bu">sum</span>(),</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>pd.Series(checks, name<span class="op">=</span><span class="st">"value"</span>).to_frame()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="3">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">duplicate (season, player) rows</th>
+<td>0.0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">players with POSS missing or 0</th>
+<td>0.0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">min minutes</th>
+<td>400.1</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">rows where zone FGA != total FGA</th>
+<td>0.0</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</section>
+<section id="missing-data" class="level2">
+<h2 class="anchored" data-anchor-id="missing-data">Missing data</h2>
+<p><em>AI use: the text and analysis in this section were drafted with Claude.</em><sup><a href="../../index.html#ref-claude_code">8</a></sup></p>
+<p>Two kinds of columns have empty cells. Shooting percentages for catch-and-shoot and pull-up shots are empty when a player took no such shots; they are efficiency measures and are not used here, so they are left alone. The Synergy play-type columns are the ones that matter. The chart shows the share of player-seasons with no row for each play type before and after filling.</p>
+<div id="27e87bdf" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-14T23:02:25.318415Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-14T23:02:25.318282Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-14T23:02:25.484394Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-14T23:02:25.483288Z&quot;}}" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>na_by_col <span class="op">=</span> raw.isna().<span class="bu">sum</span>()</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Columns with any missing values:"</span>, (na_by_col <span class="op">&gt;</span> <span class="dv">0</span>).<span class="bu">sum</span>())</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"...of which not Synergy:"</span>, na_by_col[(na_by_col <span class="op">&gt;</span> <span class="dv">0</span>) <span class="op">&amp;</span> <span class="op">~</span>na_by_col.index.<span class="bu">str</span>.startswith(<span class="st">"Syn_"</span>)].index.tolist())</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>syn_cols <span class="op">=</span> [c <span class="cf">for</span> c <span class="kw">in</span> raw.columns <span class="cf">if</span> c.startswith(<span class="st">"Syn_"</span>)]</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>syn_poss <span class="op">=</span> [c <span class="cf">for</span> c <span class="kw">in</span> syn_cols <span class="cf">if</span> c.endswith(<span class="st">"_POSS"</span>)]</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>before <span class="op">=</span> raw[syn_poss].isna().mean().sort_values()</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> raw.copy()</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>df[syn_cols] <span class="op">=</span> df[syn_cols].fillna(<span class="dv">0</span>)</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>after <span class="op">=</span> df[syn_poss].isna().mean().reindex(before.index)</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">7</span>, <span class="fl">3.8</span>))</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> np.arange(<span class="bu">len</span>(before))</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>ax.barh(y <span class="op">+</span> <span class="fl">0.2</span>, before.values <span class="op">*</span> <span class="dv">100</span>, height<span class="op">=</span><span class="fl">0.38</span>, color<span class="op">=</span>BLUE, label<span class="op">=</span><span class="st">"Before (empty)"</span>)</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>ax.barh(y <span class="op">-</span> <span class="fl">0.2</span>, after.values <span class="op">*</span> <span class="dv">100</span>, height<span class="op">=</span><span class="fl">0.38</span>, color<span class="op">=</span>ORANGE, label<span class="op">=</span><span class="st">"After (filled with 0)"</span>)</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>ax.set_yticks(y, [c.replace(<span class="st">"Syn_"</span>, <span class="st">""</span>).replace(<span class="st">"_POSS"</span>, <span class="st">""</span>) <span class="cf">for</span> c <span class="kw">in</span> before.index])</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">"</span><span class="sc">% o</span><span class="st">f player-seasons with no Synergy row"</span>)</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="st">"Missing Synergy play types, before and after filling"</span>, loc<span class="op">=</span><span class="st">"left"</span>, fontsize<span class="op">=</span><span class="dv">11</span>)</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>ax.legend(frameon<span class="op">=</span><span class="va">False</span>, loc<span class="op">=</span><span class="st">"lower right"</span>)</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>ax.grid(axis<span class="op">=</span><span class="st">"x"</span>, color<span class="op">=</span><span class="st">"#e5e5e5"</span>)<span class="op">;</span> ax.set_axisbelow(<span class="va">True</span>)</span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()<span class="op">;</span> plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Columns with any missing values: 76
+...of which not Synergy: ['PT_CatchShoot_CATCH_SHOOT_FG_PCT', 'PT_CatchShoot_CATCH_SHOOT_FG3M', 'PT_CatchShoot_CATCH_SHOOT_FG3A', 'PT_CatchShoot_CATCH_SHOOT_FG3_PCT', 'PT_CatchShoot_CATCH_SHOOT_EFG_PCT', 'PT_PullUpShot_PULL_UP_FG_PCT', 'PT_PullUpShot_PULL_UP_FG3M', 'PT_PullUpShot_PULL_UP_FG3A', 'PT_PullUpShot_PULL_UP_FG3_PCT', 'PT_PullUpShot_PULL_UP_EFG_PCT']</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="main_files/figure-html/cell-5-output-2.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Post-ups (64% of player-seasons empty) and off-screen plays (49%) are the emptiest: most players almost never run them, while transition and spot-up rows exist for more than 90% of players. A few players have no Synergy row for <em>any</em> play type, so their Synergy total is 0. Their Synergy shares are set to 0 below, and that only affects two candidate indicators that are not in the final set.</p>
+<div id="5f5a2591" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-14T23:02:25.486434Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-14T23:02:25.486294Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-14T23:02:25.625547Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-14T23:02:25.624562Z&quot;}}" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Heatmap of the same missingness, player by player: each row of pixels is one player-season</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="co"># (sorted by minutes), each column one Synergy play type; dark = no Synergy row.</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>order_rows <span class="op">=</span> raw[<span class="st">"BaseTot_MIN"</span>].sort_values().index</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>cols <span class="op">=</span> before.index[::<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="fl">4.2</span>), sharey<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax, data, title <span class="kw">in</span> [(axes[<span class="dv">0</span>], raw, <span class="st">"Before: raw table"</span>), (axes[<span class="dv">1</span>], df, <span class="st">"After: filled with 0"</span>)]:</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    ax.imshow(data.loc[order_rows, cols].isna().to_numpy(), aspect<span class="op">=</span><span class="st">"auto"</span>, interpolation<span class="op">=</span><span class="st">"nearest"</span>,</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>              cmap<span class="op">=</span>LinearSegmentedColormap.from_list(<span class="st">"na"</span>, [<span class="st">"#f4f4f4"</span>, DARK_BLUE]), vmin<span class="op">=</span><span class="dv">0</span>, vmax<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    ax.set_xticks(<span class="bu">range</span>(<span class="bu">len</span>(cols)), [c.replace(<span class="st">"Syn_"</span>, <span class="st">""</span>).replace(<span class="st">"_POSS"</span>, <span class="st">""</span>) <span class="cf">for</span> c <span class="kw">in</span> cols], rotation<span class="op">=</span><span class="dv">60</span>, ha<span class="op">=</span><span class="st">"right"</span>, fontsize<span class="op">=</span><span class="dv">8</span>)</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>    ax.set_title(title, loc<span class="op">=</span><span class="st">"left"</span>, fontsize<span class="op">=</span><span class="dv">10</span>)</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].set_ylabel(<span class="st">"player-seasons, fewest minutes at the top"</span>)</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].set_yticks([<span class="dv">0</span>, <span class="bu">len</span>(order_rows) <span class="op">-</span> <span class="dv">1</span>], [<span class="st">"400 min"</span>, <span class="ss">f"</span><span class="sc">{</span>raw[<span class="st">'BaseTot_MIN'</span>]<span class="sc">.</span><span class="bu">max</span>()<span class="sc">:,.0f}</span><span class="ss"> min"</span>])</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>fig.suptitle(<span class="st">"Missing Synergy rows (dark) by player-season"</span>, x<span class="op">=</span><span class="fl">0.01</span>, ha<span class="op">=</span><span class="st">"left"</span>, fontsize<span class="op">=</span><span class="dv">11</span>)</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()<span class="op">;</span> plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="main_files/figure-html/cell-6-output-1.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>What the heatmap shows.</strong> The same information player by player, sorted by minutes. Missing rows are more common among low-minute players, who have fewer possessions with which to reach Synergy’s reporting minimum. But they also follow role: 80% of the most perimeter-oriented player-seasons (lowest quarter of rim-attempt share) have no post-up row, against 43% of the most rim-oriented; for off-screen plays it is the reverse (24% against 88%). That pattern supports reading an empty cell as “this player does not run this play” and filling it with 0. After filling, the table has no missing Synergy cells.</p>
+</section>
+<section id="build-the-candidate-indicators" class="level2">
+<h2 class="anchored" data-anchor-id="build-the-candidate-indicators">Build the candidate indicators</h2>
+<p><em>AI use: the text and analysis in this section were drafted with Claude.</em><sup><a href="../../index.html#ref-claude_code">8</a></sup></p>
+<p>These are the 30 columns named in the skill-to-stat map, grouped by skill area. Each one is a rate or a share.</p>
+<div id="3bea57c6" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-14T23:02:25.627947Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-14T23:02:25.627810Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-14T23:02:25.678269Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-14T23:02:25.677539Z&quot;}}" data-execution_count="6">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>P <span class="op">=</span> df[<span class="st">"Adv_POSS"</span>]</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>per100 <span class="op">=</span> <span class="kw">lambda</span> s: <span class="dv">100</span> <span class="op">*</span> s <span class="op">/</span> P</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>syn_total <span class="op">=</span> df[syn_poss].<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>syn_share <span class="op">=</span> <span class="kw">lambda</span> <span class="op">*</span>plays: (<span class="bu">sum</span>(df[<span class="ss">f"Syn_</span><span class="sc">{</span>p<span class="sc">}</span><span class="ss">_POSS"</span>] <span class="cf">for</span> p <span class="kw">in</span> plays) <span class="op">/</span> syn_total.replace(<span class="dv">0</span>, np.nan)).fillna(<span class="dv">0</span>)</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>zone_share <span class="op">=</span> <span class="kw">lambda</span> zone: df[<span class="ss">f"Zones_</span><span class="sc">{</span>zone<span class="sc">}</span><span class="ss">_FGA"</span>] <span class="op">/</span> zone_total</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>cand <span class="op">=</span> pd.DataFrame({</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>    <span class="co"># shot creation</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">"usg_pct"</span>:                df[<span class="st">"Adv_USG_PCT"</span>],</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">"uast_fgm_share"</span>:         df[<span class="st">"Scoring_PCT_UAST_FGM"</span>],</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">"pullup_fga_100"</span>:         per100(df[<span class="st">"PT_PullUpShot_PULL_UP_FGA"</span>]),</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>    <span class="st">"iso_pnr_freq"</span>:           syn_share(<span class="st">"Isolation"</span>, <span class="st">"PRBallHandler"</span>),</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>    <span class="st">"dribbles_per_touch"</span>:     df[<span class="st">"PT_Possessions_AVG_DRIB_PER_TOUCH"</span>],</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>    <span class="co"># shot profile</span></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>    <span class="st">"rim_fga_share"</span>:          zone_share(<span class="st">"Restricted Area"</span>),</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>    <span class="st">"mid_fga_share"</span>:          zone_share(<span class="st">"Mid-Range"</span>),</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>    <span class="st">"fg3a_rate"</span>:              df[<span class="st">"BaseTot_FG3A"</span>] <span class="op">/</span> df[<span class="st">"BaseTot_FGA"</span>],</span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>    <span class="st">"corner3_share"</span>:          ((df[<span class="st">"Zones_Left Corner 3_FGA"</span>] <span class="op">+</span> df[<span class="st">"Zones_Right Corner 3_FGA"</span>])</span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>                               <span class="op">/</span> df[<span class="st">"BaseTot_FG3A"</span>].replace(<span class="dv">0</span>, np.nan)).fillna(<span class="dv">0</span>),</span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>    <span class="st">"ft_rate"</span>:                df[<span class="st">"BaseTot_FTA"</span>] <span class="op">/</span> df[<span class="st">"BaseTot_FGA"</span>],</span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>    <span class="st">"catch_shoot_fga_share"</span>:  df[<span class="st">"PT_CatchShoot_CATCH_SHOOT_FGA"</span>] <span class="op">/</span> df[<span class="st">"BaseTot_FGA"</span>],</span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>    <span class="co"># playmaking</span></span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>    <span class="st">"ast_pct"</span>:                df[<span class="st">"Adv_AST_PCT"</span>],</span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>    <span class="st">"potential_ast_100"</span>:      per100(df[<span class="st">"PT_Passing_POTENTIAL_AST"</span>]),</span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a>    <span class="st">"tov_pct"</span>:                df[<span class="st">"Adv_TM_TOV_PCT"</span>],</span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a>    <span class="st">"frontcourt_touches_100"</span>: per100(df[<span class="st">"PT_Possessions_FRONT_CT_TOUCHES"</span>]),</span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a>    <span class="co"># rim attack and interior</span></span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a>    <span class="st">"drives_100"</span>:             per100(df[<span class="st">"PT_Drives_DRIVES"</span>]),</span>
+<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a>    <span class="st">"paint_post_touches_100"</span>: per100(df[<span class="st">"PT_Possessions_PAINT_TOUCHES"</span>] <span class="op">+</span> df[<span class="st">"PT_Possessions_POST_TOUCHES"</span>]),</span>
+<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a>    <span class="st">"roll_cut_putback_freq"</span>:  syn_share(<span class="st">"PRRollman"</span>, <span class="st">"Cut"</span>, <span class="st">"OffRebound"</span>),</span>
+<span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1"></a>    <span class="st">"oreb_pct"</span>:               df[<span class="st">"Adv_OREB_PCT"</span>],</span>
+<span id="cb8-32"><a href="#cb8-32" aria-hidden="true" tabindex="-1"></a>    <span class="co"># defense</span></span>
+<span id="cb8-33"><a href="#cb8-33" aria-hidden="true" tabindex="-1"></a>    <span class="st">"stl_100"</span>:                df[<span class="st">"Base100_STL"</span>],</span>
+<span id="cb8-34"><a href="#cb8-34" aria-hidden="true" tabindex="-1"></a>    <span class="st">"blk_100"</span>:                df[<span class="st">"Base100_BLK"</span>],</span>
+<span id="cb8-35"><a href="#cb8-35" aria-hidden="true" tabindex="-1"></a>    <span class="st">"dreb_pct"</span>:               df[<span class="st">"Adv_DREB_PCT"</span>],</span>
+<span id="cb8-36"><a href="#cb8-36" aria-hidden="true" tabindex="-1"></a>    <span class="st">"rim_def_fga_100"</span>:        per100(df[<span class="st">"PT_Defense_DEF_RIM_FGA"</span>]),</span>
+<span id="cb8-37"><a href="#cb8-37" aria-hidden="true" tabindex="-1"></a>    <span class="st">"deflections_100"</span>:        per100(df[<span class="st">"Hustle_DEFLECTIONS"</span>]),</span>
+<span id="cb8-38"><a href="#cb8-38" aria-hidden="true" tabindex="-1"></a>    <span class="st">"contests_100"</span>:           per100(df[<span class="st">"Hustle_CONTESTED_SHOTS"</span>]),</span>
+<span id="cb8-39"><a href="#cb8-39" aria-hidden="true" tabindex="-1"></a>    <span class="st">"dfg_pct_diff"</span>:           df[<span class="st">"PtDef_PCT_PLUSMINUS"</span>],</span>
+<span id="cb8-40"><a href="#cb8-40" aria-hidden="true" tabindex="-1"></a>    <span class="co"># activity</span></span>
+<span id="cb8-41"><a href="#cb8-41" aria-hidden="true" tabindex="-1"></a>    <span class="st">"avg_speed"</span>:              df[<span class="st">"PT_SpeedDistance_AVG_SPEED"</span>],</span>
+<span id="cb8-42"><a href="#cb8-42" aria-hidden="true" tabindex="-1"></a>    <span class="st">"screen_assists_100"</span>:     per100(df[<span class="st">"Hustle_SCREEN_ASSISTS"</span>]),</span>
+<span id="cb8-43"><a href="#cb8-43" aria-hidden="true" tabindex="-1"></a>    <span class="st">"box_outs_100"</span>:           per100(df[<span class="st">"Hustle_BOX_OUTS"</span>]),</span>
+<span id="cb8-44"><a href="#cb8-44" aria-hidden="true" tabindex="-1"></a>    <span class="st">"loose_balls_100"</span>:        per100(df[<span class="st">"Hustle_LOOSE_BALLS_RECOVERED"</span>]),</span>
+<span id="cb8-45"><a href="#cb8-45" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb8-46"><a href="#cb8-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-47"><a href="#cb8-47" aria-hidden="true" tabindex="-1"></a>AREA <span class="op">=</span> {<span class="op">**</span><span class="bu">dict</span>.fromkeys([<span class="st">"usg_pct"</span>, <span class="st">"uast_fgm_share"</span>, <span class="st">"pullup_fga_100"</span>, <span class="st">"iso_pnr_freq"</span>, <span class="st">"dribbles_per_touch"</span>], <span class="st">"Shot creation"</span>),</span>
+<span id="cb8-48"><a href="#cb8-48" aria-hidden="true" tabindex="-1"></a>        <span class="op">**</span><span class="bu">dict</span>.fromkeys([<span class="st">"rim_fga_share"</span>, <span class="st">"mid_fga_share"</span>, <span class="st">"fg3a_rate"</span>, <span class="st">"corner3_share"</span>, <span class="st">"ft_rate"</span>, <span class="st">"catch_shoot_fga_share"</span>], <span class="st">"Shot profile"</span>),</span>
+<span id="cb8-49"><a href="#cb8-49" aria-hidden="true" tabindex="-1"></a>        <span class="op">**</span><span class="bu">dict</span>.fromkeys([<span class="st">"ast_pct"</span>, <span class="st">"potential_ast_100"</span>, <span class="st">"tov_pct"</span>, <span class="st">"frontcourt_touches_100"</span>], <span class="st">"Playmaking"</span>),</span>
+<span id="cb8-50"><a href="#cb8-50" aria-hidden="true" tabindex="-1"></a>        <span class="op">**</span><span class="bu">dict</span>.fromkeys([<span class="st">"drives_100"</span>, <span class="st">"paint_post_touches_100"</span>, <span class="st">"roll_cut_putback_freq"</span>, <span class="st">"oreb_pct"</span>], <span class="st">"Rim attack and interior"</span>),</span>
+<span id="cb8-51"><a href="#cb8-51" aria-hidden="true" tabindex="-1"></a>        <span class="op">**</span><span class="bu">dict</span>.fromkeys([<span class="st">"stl_100"</span>, <span class="st">"blk_100"</span>, <span class="st">"dreb_pct"</span>, <span class="st">"rim_def_fga_100"</span>, <span class="st">"deflections_100"</span>, <span class="st">"contests_100"</span>, <span class="st">"dfg_pct_diff"</span>], <span class="st">"Defense"</span>),</span>
+<span id="cb8-52"><a href="#cb8-52" aria-hidden="true" tabindex="-1"></a>        <span class="op">**</span><span class="bu">dict</span>.fromkeys([<span class="st">"avg_speed"</span>, <span class="st">"screen_assists_100"</span>, <span class="st">"box_outs_100"</span>, <span class="st">"loose_balls_100"</span>], <span class="st">"Activity"</span>)}</span>
+<span id="cb8-53"><a href="#cb8-53" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-54"><a href="#cb8-54" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(cand.shape, <span class="st">"| missing cells:"</span>, <span class="bu">int</span>(cand.isna().<span class="bu">sum</span>().<span class="bu">sum</span>()))</span>
+<span id="cb8-55"><a href="#cb8-55" aria-hidden="true" tabindex="-1"></a>cand.describe().T[[<span class="st">"mean"</span>, <span class="st">"std"</span>, <span class="st">"min"</span>, <span class="st">"max"</span>]].<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>(2357, 30) | missing cells: 0</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="6">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">mean</th>
+<th data-quarto-table-cell-role="th">std</th>
+<th data-quarto-table-cell-role="th">min</th>
+<th data-quarto-table-cell-role="th">max</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">usg_pct</th>
+<td>0.185</td>
+<td>0.054</td>
+<td>0.052</td>
+<td>0.387</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">uast_fgm_share</th>
+<td>0.336</td>
+<td>0.164</td>
+<td>0.000</td>
+<td>0.871</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">pullup_fga_100</th>
+<td>3.883</td>
+<td>3.572</td>
+<td>0.000</td>
+<td>18.223</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">iso_pnr_freq</th>
+<td>0.189</td>
+<td>0.188</td>
+<td>0.000</td>
+<td>1.000</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">dribbles_per_touch</th>
+<td>1.949</td>
+<td>1.392</td>
+<td>0.120</td>
+<td>5.900</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">rim_fga_share</th>
+<td>0.315</td>
+<td>0.179</td>
+<td>0.007</td>
+<td>0.985</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">mid_fga_share</th>
+<td>0.096</td>
+<td>0.074</td>
+<td>0.000</td>
+<td>0.514</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">fg3a_rate</th>
+<td>0.407</td>
+<td>0.205</td>
+<td>0.000</td>
+<td>0.958</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">corner3_share</th>
+<td>0.285</td>
+<td>0.178</td>
+<td>0.000</td>
+<td>1.000</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">ft_rate</th>
+<td>0.245</td>
+<td>0.118</td>
+<td>0.012</td>
+<td>1.109</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">catch_shoot_fga_share</th>
+<td>0.331</td>
+<td>0.175</td>
+<td>0.000</td>
+<td>0.924</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">ast_pct</th>
+<td>0.148</td>
+<td>0.084</td>
+<td>0.017</td>
+<td>0.477</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">potential_ast_100</th>
+<td>8.711</td>
+<td>4.852</td>
+<td>0.945</td>
+<td>28.532</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">tov_pct</th>
+<td>9.812</td>
+<td>2.509</td>
+<td>3.000</td>
+<td>23.100</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">frontcourt_touches_100</th>
+<td>40.966</td>
+<td>8.505</td>
+<td>18.196</td>
+<td>82.081</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">drives_100</th>
+<td>9.853</td>
+<td>7.430</td>
+<td>0.000</td>
+<td>41.549</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">paint_post_touches_100</th>
+<td>6.043</td>
+<td>5.839</td>
+<td>0.113</td>
+<td>30.823</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">roll_cut_putback_freq</th>
+<td>0.205</td>
+<td>0.224</td>
+<td>0.000</td>
+<td>0.917</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">oreb_pct</th>
+<td>0.045</td>
+<td>0.033</td>
+<td>0.003</td>
+<td>0.201</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">stl_100</th>
+<td>1.543</td>
+<td>0.566</td>
+<td>0.200</td>
+<td>5.800</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">blk_100</th>
+<td>0.986</td>
+<td>0.818</td>
+<td>0.000</td>
+<td>5.600</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">dreb_pct</th>
+<td>0.134</td>
+<td>0.051</td>
+<td>0.041</td>
+<td>0.353</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">rim_def_fga_100</th>
+<td>5.134</td>
+<td>2.567</td>
+<td>1.119</td>
+<td>14.909</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">deflections_100</th>
+<td>3.014</td>
+<td>1.197</td>
+<td>0.492</td>
+<td>11.315</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">contests_100</th>
+<td>9.137</td>
+<td>4.226</td>
+<td>1.698</td>
+<td>28.790</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">dfg_pct_diff</th>
+<td>0.004</td>
+<td>0.032</td>
+<td>-0.111</td>
+<td>0.119</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">avg_speed</th>
+<td>4.275</td>
+<td>0.234</td>
+<td>3.550</td>
+<td>5.090</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">screen_assists_100</th>
+<td>1.797</td>
+<td>2.187</td>
+<td>0.000</td>
+<td>10.332</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">box_outs_100</th>
+<td>1.479</td>
+<td>1.412</td>
+<td>0.000</td>
+<td>9.080</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">loose_balls_100</th>
+<td>1.003</td>
+<td>0.325</td>
+<td>0.115</td>
+<td>2.658</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</section>
+<section id="choose-the-indicators" class="level2">
+<h2 class="anchored" data-anchor-id="choose-the-indicators">Choose the indicators</h2>
+<p><em>AI use: the text and analysis in this section were drafted with Claude.</em><sup><a href="../../index.html#ref-claude_code">8</a></sup></p>
+<p><strong>Step 1: redundant pairs.</strong> These candidate pairs correlate above |r| = 0.85, so each pair is close to measuring the same thing twice, which would give that skill extra weight in PCA.</p>
+<div id="d2855123" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-14T23:02:25.680642Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-14T23:02:25.680456Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-14T23:02:25.694690Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-14T23:02:25.693669Z&quot;}}" data-execution_count="7">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>corr <span class="op">=</span> cand.corr()</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>iu <span class="op">=</span> np.triu_indices_from(corr, k<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>pairs <span class="op">=</span> (pd.DataFrame({<span class="st">"a"</span>: corr.index[iu[<span class="dv">0</span>]], <span class="st">"b"</span>: corr.columns[iu[<span class="dv">1</span>]], <span class="st">"r"</span>: corr.values[iu]})</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>           .assign(abs_r<span class="op">=</span><span class="kw">lambda</span> d: d.r.<span class="bu">abs</span>()).query(<span class="st">"abs_r &gt; 0.85"</span>)</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>           .sort_values(<span class="st">"abs_r"</span>, ascending<span class="op">=</span><span class="va">False</span>).drop(columns<span class="op">=</span><span class="st">"abs_r"</span>).<span class="bu">round</span>(<span class="dv">2</span>))</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>pairs</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="7">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">a</th>
+<th data-quarto-table-cell-role="th">b</th>
+<th data-quarto-table-cell-role="th">r</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">264</th>
+<td>ast_pct</td>
+<td>potential_ast_100</td>
+<td>0.97</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">84</th>
+<td>iso_pnr_freq</td>
+<td>dribbles_per_touch</td>
+<td>0.92</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">383</th>
+<td>stl_100</td>
+<td>deflections_100</td>
+<td>0.88</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">357</th>
+<td>roll_cut_putback_freq</td>
+<td>oreb_pct</td>
+<td>0.87</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">184</th>
+<td>fg3a_rate</td>
+<td>catch_shoot_fga_share</td>
+<td>0.87</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">366</th>
+<td>roll_cut_putback_freq</td>
+<td>screen_assists_100</td>
+<td>0.87</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">408</th>
+<td>rim_def_fga_100</td>
+<td>contests_100</td>
+<td>0.87</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">345</th>
+<td>paint_post_touches_100</td>
+<td>oreb_pct</td>
+<td>0.86</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">432</th>
+<td>screen_assists_100</td>
+<td>box_outs_100</td>
+<td>0.86</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>For each pair I kept the more direct, more widely used measure, as set out in the <code>REASON</code> table below. Some pairs share a member (for example <code>oreb_pct</code> appears twice), so I then re-checked the survivors.</p>
+<p><strong>Step 2: trim each area to two to four indicators.</strong> The paper this project follows used 16 indicators. Aiming for 15 to 20 keeps each skill area to a handful of columns, so no single area dominates the components. The cuts at this step are judgment calls, each explained below. The two main rules are to drop a column that mostly repeats another area’s information, and to drop one that is noisy or close to an outcome.</p>
+<div id="40ec4596" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-14T23:02:25.696938Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-14T23:02:25.696775Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-14T23:02:25.711110Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-14T23:02:25.710316Z&quot;}}" data-execution_count="8">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>SELECTED <span class="op">=</span> [<span class="st">"usg_pct"</span>, <span class="st">"uast_fgm_share"</span>, <span class="st">"pullup_fga_100"</span>,</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>            <span class="st">"rim_fga_share"</span>, <span class="st">"mid_fga_share"</span>, <span class="st">"fg3a_rate"</span>, <span class="st">"ft_rate"</span>,</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>            <span class="st">"ast_pct"</span>, <span class="st">"tov_pct"</span>, <span class="st">"frontcourt_touches_100"</span>,</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>            <span class="st">"drives_100"</span>, <span class="st">"paint_post_touches_100"</span>,</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>            <span class="st">"stl_100"</span>, <span class="st">"blk_100"</span>, <span class="st">"dreb_pct"</span>,</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>            <span class="st">"avg_speed"</span>, <span class="st">"loose_balls_100"</span>, <span class="st">"box_outs_100"</span>]</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>REASON <span class="op">=</span> {</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a> <span class="co"># kept</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a> <span class="st">"usg_pct"</span>: <span class="st">"Share of team plays a player ends while on court. The standard measure of offensive load, and the clearest sign of a primary option."</span>,</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a> <span class="st">"uast_fgm_share"</span>: <span class="st">"Share of made shots that were not assisted. Separates players who create their own shot from finishers who are set up by others."</span>,</span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a> <span class="st">"pullup_fga_100"</span>: <span class="st">"Pull-up attempts per 100 possessions. Direct tracking of shooting off the dribble, the core self-creation skill."</span>,</span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a> <span class="st">"rim_fga_share"</span>: <span class="st">"Share of attempts in the restricted area. Captures how much of a player's diet is at the rim."</span>,</span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a> <span class="st">"mid_fga_share"</span>: <span class="st">"Share of attempts from mid-range. The shot modern offenses avoid, so it marks a distinct scoring style. Least correlated with the other shot-profile shares."</span>,</span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a> <span class="st">"fg3a_rate"</span>: <span class="st">"Three-point attempts per field-goal attempt. The main axis of modern shot selection. Kept over catch-and-shoot share (r = 0.87), which is a narrower slice of the same thing."</span>,</span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a> <span class="st">"ft_rate"</span>: <span class="st">"Free-throw attempts per field-goal attempt. Measures drawing contact, a skill the shot-location shares miss. Low correlation with everything else."</span>,</span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a> <span class="st">"ast_pct"</span>: <span class="st">"Share of teammates' made shots a player assisted while on court. The standard playmaking rate. Kept over potential assists (r = 0.97) because it is the better-known measure and the two are nearly identical."</span>,</span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a> <span class="st">"tov_pct"</span>: <span class="st">"Turnovers per 100 plays. Ball security, the cost side of playmaking. Almost uncorrelated with the other indicators, so it adds new information."</span>,</span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a> <span class="st">"frontcourt_touches_100"</span>: <span class="st">"Front-court touches per 100 possessions. How often the offense runs through a player, separate from how often they shoot (r = 0.58 with usage)."</span>,</span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a> <span class="st">"drives_100"</span>: <span class="st">"Drives per 100 possessions. Direct tracking of attacking the basket off the dribble."</span>,</span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a> <span class="st">"paint_post_touches_100"</span>: <span class="st">"Paint plus post touches per 100 possessions. Interior presence, the NBA counterpart of the paper's penalty-area presence. Kept over offensive rebound % (r = 0.86) because it covers the whole interior game, not only putbacks."</span>,</span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a> <span class="st">"stl_100"</span>: <span class="st">"Steals per 100 possessions. Perimeter disruption. Kept over deflections (r = 0.88) because it has the longer, cleaner record."</span>,</span>
+<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a> <span class="st">"blk_100"</span>: <span class="st">"Blocks per 100 possessions. Rim protection. Kept over rim shots defended and contests, which correlate with it and with each other (r = 0.87)."</span>,</span>
+<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a> <span class="st">"dreb_pct"</span>: <span class="st">"Share of available defensive rebounds a player grabs. Finishing the defensive possession, a different big-man skill from shot blocking (r &lt; 0.75)."</span>,</span>
+<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a> <span class="st">"avg_speed"</span>: <span class="st">"Average speed on court. The only pure movement measure, and nearly independent of everything else."</span>,</span>
+<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a> <span class="st">"loose_balls_100"</span>: <span class="st">"Loose balls recovered per 100 possessions. Effort plays. Nearly uncorrelated with the other indicators."</span>,</span>
+<span id="cb11-27"><a href="#cb11-27" aria-hidden="true" tabindex="-1"></a> <span class="st">"box_outs_100"</span>: <span class="st">"Box-outs per 100 possessions. The physical, off-ball work that rebound totals miss. Kept over screen assists (r = 0.86) and roll/cut frequency because it is less tied to one offensive role."</span>,</span>
+<span id="cb11-28"><a href="#cb11-28" aria-hidden="true" tabindex="-1"></a> <span class="co"># dropped</span></span>
+<span id="cb11-29"><a href="#cb11-29" aria-hidden="true" tabindex="-1"></a> <span class="st">"iso_pnr_freq"</span>: <span class="st">"Dropped: r = 0.82 with unassisted share and 0.79 with pull-ups, so it repeats shot creation. Also 0 by construction for the few players with no Synergy rows."</span>,</span>
+<span id="cb11-30"><a href="#cb11-30" aria-hidden="true" tabindex="-1"></a> <span class="st">"dribbles_per_touch"</span>: <span class="st">"Dropped: r = 0.92 with isolation and P&amp;R frequency, and above 0.8 with unassisted share, drives and potential assists. It mostly measures the same ball-handler role."</span>,</span>
+<span id="cb11-31"><a href="#cb11-31" aria-hidden="true" tabindex="-1"></a> <span class="st">"corner3_share"</span>: <span class="st">"Dropped: it describes where a player shoots threes, not how many, and is undefined for the 48 player-seasons with no three-point attempts."</span>,</span>
+<span id="cb11-32"><a href="#cb11-32" aria-hidden="true" tabindex="-1"></a> <span class="st">"catch_shoot_fga_share"</span>: <span class="st">"Dropped: r = 0.87 with three-point rate."</span>,</span>
+<span id="cb11-33"><a href="#cb11-33" aria-hidden="true" tabindex="-1"></a> <span class="st">"potential_ast_100"</span>: <span class="st">"Dropped: r = 0.97 with assist %."</span>,</span>
+<span id="cb11-34"><a href="#cb11-34" aria-hidden="true" tabindex="-1"></a> <span class="st">"roll_cut_putback_freq"</span>: <span class="st">"Dropped: r = 0.87 with both offensive rebound % and screen assists, so it repeats interior and activity information."</span>,</span>
+<span id="cb11-35"><a href="#cb11-35" aria-hidden="true" tabindex="-1"></a> <span class="st">"oreb_pct"</span>: <span class="st">"Dropped: r = 0.86 with paint and post touches and 0.82 with rim share. It had the higher average correlation with the other selected indicators, so it was the one to go."</span>,</span>
+<span id="cb11-36"><a href="#cb11-36" aria-hidden="true" tabindex="-1"></a> <span class="st">"rim_def_fga_100"</span>: <span class="st">"Dropped: r = 0.87 with contests and 0.77 with blocks."</span>,</span>
+<span id="cb11-37"><a href="#cb11-37" aria-hidden="true" tabindex="-1"></a> <span class="st">"deflections_100"</span>: <span class="st">"Dropped: r = 0.88 with steals."</span>,</span>
+<span id="cb11-38"><a href="#cb11-38" aria-hidden="true" tabindex="-1"></a> <span class="st">"contests_100"</span>: <span class="st">"Dropped: r = 0.87 with rim shots defended and about 0.77 with blocks and box-outs, so it adds little once those are in."</span>,</span>
+<span id="cb11-39"><a href="#cb11-39" aria-hidden="true" tabindex="-1"></a> <span class="st">"dfg_pct_diff"</span>: <span class="st">"Dropped: defended FG% vs. expected is very noisy from year to year and is closer to a defensive outcome than a style."</span>,</span>
+<span id="cb11-40"><a href="#cb11-40" aria-hidden="true" tabindex="-1"></a> <span class="st">"screen_assists_100"</span>: <span class="st">"Dropped: r = 0.86 with box-outs and 0.87 with roll/cut frequency."</span>,</span>
+<span id="cb11-41"><a href="#cb11-41" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb11-42"><a href="#cb11-42" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">set</span>(REASON) <span class="op">==</span> <span class="bu">set</span>(cand.columns) <span class="kw">and</span> <span class="bu">len</span>(SELECTED) <span class="op">==</span> <span class="dv">18</span></span>
+<span id="cb11-43"><a href="#cb11-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-44"><a href="#cb11-44" aria-hidden="true" tabindex="-1"></a>sel_corr <span class="op">=</span> cand[SELECTED].corr()</span>
+<span id="cb11-45"><a href="#cb11-45" aria-hidden="true" tabindex="-1"></a>max_r <span class="op">=</span> sel_corr.where(<span class="op">~</span>np.eye(<span class="bu">len</span>(SELECTED), dtype<span class="op">=</span><span class="bu">bool</span>)).<span class="bu">abs</span>().<span class="bu">max</span>().<span class="bu">max</span>()</span>
+<span id="cb11-46"><a href="#cb11-46" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Largest |r| among the selected: </span><span class="sc">{</span>max_r<span class="sc">:.2f}</span><span class="ss">"</span>)</span>
+<span id="cb11-47"><a href="#cb11-47" aria-hidden="true" tabindex="-1"></a>off_diag <span class="op">=</span> sel_corr.where(<span class="op">~</span>np.eye(<span class="bu">len</span>(SELECTED), dtype<span class="op">=</span><span class="bu">bool</span>)).<span class="bu">abs</span>()</span>
+<span id="cb11-48"><a href="#cb11-48" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Pairs with |r| &gt; 0.5: </span><span class="sc">{</span><span class="bu">int</span>((off_diag <span class="op">&gt;</span> <span class="fl">0.5</span>).<span class="bu">sum</span>().<span class="bu">sum</span>() <span class="op">/</span> <span class="dv">2</span>)<span class="sc">}</span><span class="ss"> of </span><span class="sc">{</span><span class="bu">len</span>(SELECTED) <span class="op">*</span> (<span class="bu">len</span>(SELECTED) <span class="op">-</span> <span class="dv">1</span>) <span class="op">//</span> <span class="dv">2</span><span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb11-49"><a href="#cb11-49" aria-hidden="true" tabindex="-1"></a>pd.DataFrame({<span class="st">"area"</span>: [AREA[c] <span class="cf">for</span> c <span class="kw">in</span> SELECTED], <span class="st">"largest |r| with another selected indicator"</span>: off_diag.<span class="bu">max</span>().<span class="bu">round</span>(<span class="dv">2</span>)}, index<span class="op">=</span>SELECTED)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Largest |r| among the selected: 0.80
+Pairs with |r| &gt; 0.5: 32 of 153</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="8">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">area</th>
+<th data-quarto-table-cell-role="th">largest |r| with another selected indicator</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">usg_pct</th>
+<td>Shot creation</td>
+<td>0.74</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">uast_fgm_share</th>
+<td>Shot creation</td>
+<td>0.76</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">pullup_fga_100</th>
+<td>Shot creation</td>
+<td>0.74</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">rim_fga_share</th>
+<td>Shot profile</td>
+<td>0.80</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">mid_fga_share</th>
+<td>Shot profile</td>
+<td>0.71</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">fg3a_rate</th>
+<td>Shot profile</td>
+<td>0.80</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">ft_rate</th>
+<td>Shot profile</td>
+<td>0.63</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">ast_pct</th>
+<td>Playmaking</td>
+<td>0.76</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">tov_pct</th>
+<td>Playmaking</td>
+<td>0.43</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">frontcourt_touches_100</th>
+<td>Playmaking</td>
+<td>0.58</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">drives_100</th>
+<td>Rim attack and interior</td>
+<td>0.75</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">paint_post_touches_100</th>
+<td>Rim attack and interior</td>
+<td>0.77</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">stl_100</th>
+<td>Defense</td>
+<td>0.41</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">blk_100</th>
+<td>Defense</td>
+<td>0.64</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">dreb_pct</th>
+<td>Defense</td>
+<td>0.77</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">avg_speed</th>
+<td>Activity</td>
+<td>0.31</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">loose_balls_100</th>
+<td>Activity</td>
+<td>0.41</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">box_outs_100</th>
+<td>Activity</td>
+<td>0.77</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>No pair of the 18 selected indicators is above |r| = 0.85, but many pairs still correlate moderately, so there is plenty of shared structure for PCA. The remaining correlations are mostly the expected guard-to-big axis (rim share against three-point rate, paint touches against rebounding), which is what the components are meant to pick up.</p>
+<div id="b88f97fb" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-14T23:02:25.712998Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-14T23:02:25.712844Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-14T23:02:25.903912Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-14T23:02:25.903034Z&quot;}}" data-execution_count="9">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>cmap <span class="op">=</span> LinearSegmentedColormap.from_list(<span class="st">"div"</span>, [BLUE, GRAY, RED])</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="fl">8.2</span>, <span class="dv">7</span>))</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>im <span class="op">=</span> ax.imshow(sel_corr.values, cmap<span class="op">=</span>cmap, vmin<span class="op">=-</span><span class="dv">1</span>, vmax<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>ax.set_xticks(<span class="bu">range</span>(<span class="dv">18</span>), SELECTED, rotation<span class="op">=</span><span class="dv">90</span>, fontsize<span class="op">=</span><span class="dv">8</span>)</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>ax.set_yticks(<span class="bu">range</span>(<span class="dv">18</span>), SELECTED, fontsize<span class="op">=</span><span class="dv">8</span>)</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>ax.spines[:].set_visible(<span class="va">False</span>)</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>cb <span class="op">=</span> fig.colorbar(im, ax<span class="op">=</span>ax, shrink<span class="op">=</span><span class="fl">0.75</span>)<span class="op">;</span> cb.set_label(<span class="st">"Pearson r"</span>)</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="st">"Correlation among the 18 selected indicators (all seasons)"</span>, loc<span class="op">=</span><span class="st">"left"</span>, fontsize<span class="op">=</span><span class="dv">11</span>)</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()<span class="op">;</span> plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="main_files/figure-html/cell-10-output-1.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="outliers" class="level2">
+<h2 class="anchored" data-anchor-id="outliers">Outliers</h2>
+<p><em>AI use: the text and analysis in this section were drafted with Claude.</em><sup><a href="../../index.html#ref-claude_code">8</a></sup></p>
+<p>Each indicator is a rate, so an extreme value is usually a real, unusual player (a center’s block rate, Nikola Jokić’s assist % as a center), not an error. I count values beyond 3 within-season standard deviations but <strong>keep</strong> them. Removing them would remove exactly the distinctive players the analysis is about. If an extreme player bends a cluster, the fix belongs in modeling (for example robust scaling), not here.</p>
+<div id="8690ded0" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-14T23:02:25.906152Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-14T23:02:25.906004Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-14T23:02:26.075679Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-14T23:02:26.074833Z&quot;}}" data-execution_count="10">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>ID_COLS <span class="op">=</span> [<span class="st">"SEASON"</span>, <span class="st">"PLAYER_ID"</span>, <span class="st">"PLAYER_NAME"</span>, <span class="st">"TEAM_ABBREVIATION"</span>, <span class="st">"AGE"</span>]</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>z <span class="op">=</span> cand[SELECTED].groupby(df[<span class="st">"SEASON"</span>]).transform(<span class="kw">lambda</span> s: (s <span class="op">-</span> s.mean()) <span class="op">/</span> s.std(ddof<span class="op">=</span><span class="dv">0</span>))</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>out_counts <span class="op">=</span> (z.<span class="bu">abs</span>() <span class="op">&gt;</span> <span class="dv">3</span>).<span class="bu">sum</span>().sort_values(ascending<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Player-seasons beyond |z| &gt; 3, by indicator:"</span>)</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(out_counts[out_counts <span class="op">&gt;</span> <span class="dv">0</span>].to_string())</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>order <span class="op">=</span> z.median().sort_values().index</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="fl">5.2</span>))</span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>ax.boxplot([z[c] <span class="cf">for</span> c <span class="kw">in</span> order], vert<span class="op">=</span><span class="va">False</span>, widths<span class="op">=</span><span class="fl">0.55</span>, patch_artist<span class="op">=</span><span class="va">True</span>,</span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>           boxprops<span class="op">=</span><span class="bu">dict</span>(facecolor<span class="op">=</span><span class="st">"#cce3fd"</span>, edgecolor<span class="op">=</span>BLUE), medianprops<span class="op">=</span><span class="bu">dict</span>(color<span class="op">=</span>BLUE, lw<span class="op">=</span><span class="dv">2</span>),</span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>           whiskerprops<span class="op">=</span><span class="bu">dict</span>(color<span class="op">=</span><span class="st">"#666666"</span>), capprops<span class="op">=</span><span class="bu">dict</span>(color<span class="op">=</span><span class="st">"#666666"</span>),</span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>           flierprops<span class="op">=</span><span class="bu">dict</span>(marker<span class="op">=</span><span class="st">"o"</span>, markersize<span class="op">=</span><span class="dv">3</span>, markerfacecolor<span class="op">=</span>ORANGE, markeredgecolor<span class="op">=</span><span class="st">"none"</span>, alpha<span class="op">=</span><span class="fl">0.6</span>))</span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>ax.set_yticks(<span class="bu">range</span>(<span class="dv">1</span>, <span class="dv">19</span>), order, fontsize<span class="op">=</span><span class="dv">8</span>)</span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a>ax.axvline(<span class="dv">3</span>, color<span class="op">=</span><span class="st">"#999999"</span>, lw<span class="op">=</span><span class="dv">1</span>, ls<span class="op">=</span><span class="st">"--"</span>)<span class="op">;</span> ax.axvline(<span class="op">-</span><span class="dv">3</span>, color<span class="op">=</span><span class="st">"#999999"</span>, lw<span class="op">=</span><span class="dv">1</span>, ls<span class="op">=</span><span class="st">"--"</span>)</span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">"Within-season z-score"</span>)</span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="st">"Spread of each selected indicator (dashed lines at |z| = 3)"</span>, loc<span class="op">=</span><span class="st">"left"</span>, fontsize<span class="op">=</span><span class="dv">11</span>)</span>
+<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()<span class="op">;</span> plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Player-seasons beyond |z| &gt; 3, by indicator:
+blk_100                   50
+box_outs_100              31
+ast_pct                   29
+stl_100                   29
+mid_fga_share             29
+frontcourt_touches_100    26
+rim_fga_share             25
+ft_rate                   22
+paint_post_touches_100    22
+pullup_fga_100            21
+dreb_pct                  17
+drives_100                16
+loose_balls_100           16
+tov_pct                   15
+avg_speed                 15
+usg_pct                   12
+uast_fgm_share             3</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="main_files/figure-html/cell-11-output-2.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="distributions-normalisation-and-scaling" class="level2">
+<h2 class="anchored" data-anchor-id="distributions-normalisation-and-scaling">Distributions, normalisation and scaling</h2>
+<p><em>AI use: the text and analysis in this section were drafted with Claude.</em><sup><a href="../../index.html#ref-claude_code">8</a></sup></p>
+<p><strong>Distribution check.</strong> Most indicators are rates with a floor at zero and a long right tail (a few players block, post up or pull up far more than everyone else), so the skewness of each selected indicator is checked below. The full distribution analysis, including tested <code>log1p</code> and square-root transforms, is on the <a href="../../technical-details/eda/main.html">EDA</a> page; no transform is applied to the saved data, so later pages can choose.</p>
+<p><strong>Why scale at all.</strong> The 18 indicators are on very different scales: usage is a share around 0.2, frontcourt touches about 40 per 100 possessions, average speed about 4.3 miles per hour. Distance-based methods (PCA, K-Means, kNN) would be dominated by whichever indicator has the largest variance, so every indicator also gets a standardised version.</p>
+<p><strong>Why within season.</strong> League style drifts: three-point rates rise, and the camera-tracked indicators shift in 2024-25. A z-score over all six seasons would partly measure <em>when</em> a player played. The within-season z-score, <span class="math inline">\(z = (x - \bar x_{\text{season}}) / s_{\text{season}}\)</span>, puts every season on mean 0 and standard deviation 1, so a value of +2 means “two standard deviations above that season’s league”. It is stored alongside the raw rate (<code>z_</code> prefix), so nothing is lost. Min-max scaling was considered and rejected: one extreme player per season (e.g.&nbsp;a record block rate) would squeeze everyone else towards 0.</p>
+<div id="f7e15525" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-14T23:02:26.078285Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-14T23:02:26.078125Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-14T23:02:26.399986Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-14T23:02:26.399003Z&quot;}}" data-execution_count="11">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Skewness of each selected indicator (raw rates)</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>skew <span class="op">=</span> cand[SELECTED].skew().<span class="bu">round</span>(<span class="dv">2</span>).sort_values(ascending<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Indicators with |skewness| &gt; 1:"</span>, skew[skew.<span class="bu">abs</span>() <span class="op">&gt;</span> <span class="dv">1</span>].index.tolist())</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Before and after within-season standardisation, for one stable and one drifting indicator</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">2</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="fl">5.6</span>))</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>seasons <span class="op">=</span> <span class="bu">sorted</span>(df[<span class="st">"SEASON"</span>].unique())</span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> col, (ax_raw, ax_z), unit <span class="kw">in</span> [(<span class="st">"usg_pct"</span>, axes[:, <span class="dv">0</span>], <span class="st">"share of team plays"</span>),</span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>                                  (<span class="st">"avg_speed"</span>, axes[:, <span class="dv">1</span>], <span class="st">"miles per hour"</span>)]:</span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> ax, data, lab <span class="kw">in</span> [(ax_raw, cand[col], <span class="ss">f"raw (</span><span class="sc">{</span>unit<span class="sc">}</span><span class="ss">)"</span>), (ax_z, z[col], <span class="st">"within-season z-score"</span>)]:</span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>        ax.boxplot([data[df[<span class="st">"SEASON"</span>] <span class="op">==</span> s] <span class="cf">for</span> s <span class="kw">in</span> seasons], widths<span class="op">=</span><span class="fl">0.55</span>, patch_artist<span class="op">=</span><span class="va">True</span>,</span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>                   boxprops<span class="op">=</span><span class="bu">dict</span>(facecolor<span class="op">=</span><span class="st">"#cce3fd"</span>, edgecolor<span class="op">=</span>BLUE), medianprops<span class="op">=</span><span class="bu">dict</span>(color<span class="op">=</span>BLUE, lw<span class="op">=</span><span class="dv">2</span>),</span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a>                   flierprops<span class="op">=</span><span class="bu">dict</span>(marker<span class="op">=</span><span class="st">"o"</span>, markersize<span class="op">=</span><span class="dv">2</span>, markerfacecolor<span class="op">=</span>ORANGE, markeredgecolor<span class="op">=</span><span class="st">"none"</span>))</span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a>        ax.set_xticks(<span class="bu">range</span>(<span class="dv">1</span>, <span class="dv">7</span>), [s[<span class="dv">2</span>:] <span class="cf">for</span> s <span class="kw">in</span> seasons], fontsize<span class="op">=</span><span class="dv">8</span>)</span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a>        ax.set_ylabel(lab, fontsize<span class="op">=</span><span class="dv">8</span>)</span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a>    ax_raw.set_title(<span class="ss">f"</span><span class="sc">{</span>col<span class="sc">}</span><span class="ss">: before (top) and after (bottom)"</span>, loc<span class="op">=</span><span class="st">"left"</span>, fontsize<span class="op">=</span><span class="dv">10</span>)</span>
+<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()<span class="op">;</span> plt.show()</span>
+<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-19"><a href="#cb16-19" aria-hidden="true" tabindex="-1"></a>pd.DataFrame({<span class="st">"raw mean"</span>: cand[SELECTED].mean(), <span class="st">"raw SD"</span>: cand[SELECTED].std(),</span>
+<span id="cb16-20"><a href="#cb16-20" aria-hidden="true" tabindex="-1"></a>              <span class="st">"skewness"</span>: cand[SELECTED].skew(),</span>
+<span id="cb16-21"><a href="#cb16-21" aria-hidden="true" tabindex="-1"></a>              <span class="st">"z mean (max |season mean|)"</span>: z.groupby(df[<span class="st">"SEASON"</span>]).mean().<span class="bu">abs</span>().<span class="bu">max</span>(),</span>
+<span id="cb16-22"><a href="#cb16-22" aria-hidden="true" tabindex="-1"></a>              <span class="st">"z SD (per season)"</span>: z.groupby(df[<span class="st">"SEASON"</span>]).std(ddof<span class="op">=</span><span class="dv">0</span>).mean()}).<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Indicators with |skewness| &gt; 1: ['blk_100', 'box_outs_100', 'paint_post_touches_100', 'mid_fga_share', 'rim_fga_share', 'pullup_fga_100', 'stl_100', 'ast_pct']</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="main_files/figure-html/cell-12-output-2.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="11">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">raw mean</th>
+<th data-quarto-table-cell-role="th">raw SD</th>
+<th data-quarto-table-cell-role="th">skewness</th>
+<th data-quarto-table-cell-role="th">z mean (max |season mean|)</th>
+<th data-quarto-table-cell-role="th">z SD (per season)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">usg_pct</th>
+<td>0.185</td>
+<td>0.054</td>
+<td>0.692</td>
+<td>0.0</td>
+<td>1.0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">uast_fgm_share</th>
+<td>0.336</td>
+<td>0.164</td>
+<td>0.572</td>
+<td>0.0</td>
+<td>1.0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">pullup_fga_100</th>
+<td>3.883</td>
+<td>3.572</td>
+<td>1.132</td>
+<td>0.0</td>
+<td>1.0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">rim_fga_share</th>
+<td>0.315</td>
+<td>0.179</td>
+<td>1.149</td>
+<td>0.0</td>
+<td>1.0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">mid_fga_share</th>
+<td>0.096</td>
+<td>0.074</td>
+<td>1.373</td>
+<td>0.0</td>
+<td>1.0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">fg3a_rate</th>
+<td>0.407</td>
+<td>0.205</td>
+<td>-0.231</td>
+<td>0.0</td>
+<td>1.0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">ft_rate</th>
+<td>0.245</td>
+<td>0.118</td>
+<td>0.986</td>
+<td>0.0</td>
+<td>1.0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">ast_pct</th>
+<td>0.148</td>
+<td>0.084</td>
+<td>1.104</td>
+<td>0.0</td>
+<td>1.0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">tov_pct</th>
+<td>9.812</td>
+<td>2.509</td>
+<td>0.574</td>
+<td>0.0</td>
+<td>1.0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">frontcourt_touches_100</th>
+<td>40.966</td>
+<td>8.505</td>
+<td>0.883</td>
+<td>0.0</td>
+<td>1.0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">drives_100</th>
+<td>9.853</td>
+<td>7.430</td>
+<td>0.964</td>
+<td>0.0</td>
+<td>1.0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">paint_post_touches_100</th>
+<td>6.043</td>
+<td>5.839</td>
+<td>1.381</td>
+<td>0.0</td>
+<td>1.0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">stl_100</th>
+<td>1.543</td>
+<td>0.566</td>
+<td>1.114</td>
+<td>0.0</td>
+<td>1.0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">blk_100</th>
+<td>0.986</td>
+<td>0.818</td>
+<td>1.903</td>
+<td>0.0</td>
+<td>1.0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">dreb_pct</th>
+<td>0.134</td>
+<td>0.051</td>
+<td>0.970</td>
+<td>0.0</td>
+<td>1.0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">avg_speed</th>
+<td>4.275</td>
+<td>0.234</td>
+<td>-0.086</td>
+<td>0.0</td>
+<td>1.0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">loose_balls_100</th>
+<td>1.003</td>
+<td>0.325</td>
+<td>0.547</td>
+<td>0.0</td>
+<td>1.0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">box_outs_100</th>
+<td>1.479</td>
+<td>1.412</td>
+<td>1.677</td>
+<td>0.0</td>
+<td>1.0</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p><strong>What the output shows.</strong> The skewness of the selected indicators, box plots of a stable indicator (usage) and a drifting one (average speed) per season before and after standardisation, and the mean and standard deviation of every indicator on both scales.</p>
+<p><strong>Reading it.</strong> Eight of the 18 indicators have skewness above 1 (blocks, box-outs, paint touches, mid-range share, rim share, pull-ups, steals and assist %); they are kept on their natural scale here and the transforms are left to the modelling pages. Before standardisation the indicators have means from below 0.1 to about 41 and very different spreads; after it every indicator has mean 0 and standard deviation 1 within each season (the largest season mean is effectively 0). Usage looks the same on both scales because it barely drifts. Average speed shows why the season matters: its raw boxes jump upwards in 2024-25 and 2025-26, while the z-score boxes line up. Standardisation does not change the <em>shape</em> of a distribution (the long tails are still there), only its location and scale.</p>
+</section>
+<section id="assemble-the-clean-table" class="level2">
+<h2 class="anchored" data-anchor-id="assemble-the-clean-table">Assemble the clean table</h2>
+<p><em>AI use: the text and analysis in this section were drafted with Claude.</em><sup><a href="../../index.html#ref-claude_code">8</a></sup></p>
+<p>Columns, in order:</p>
+<ul>
+<li><strong>Identifiers and playing time</strong>: season, player, team (the last team for traded players), age, games, minutes, possessions, and a <code>min_1000</code> flag for an optional stricter sample.</li>
+<li><strong>The 18 selected indicators</strong> as rates, then the same 18 as <code>z_</code> within-season z-scores.</li>
+<li><strong>12 more candidates</strong> with a <code>cand_</code> prefix, kept for robustness checks.</li>
+<li><strong>Outcome columns</strong> with an <code>out_</code> prefix: points per 100, PIE, offensive, defensive and net rating, true shooting %, plus-minus per 100, and win %. These stay <strong>out of the indicator set</strong>, because using them to define skills would make “superstars score more” circular. They are here only for checking the clusters afterward.</li>
+</ul>
+<div id="181d5246" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-14T23:02:26.402218Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-14T23:02:26.402052Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-14T23:02:26.558455Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-14T23:02:26.557237Z&quot;}}" data-execution_count="12">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>others <span class="op">=</span> [c <span class="cf">for</span> c <span class="kw">in</span> cand.columns <span class="cf">if</span> c <span class="kw">not</span> <span class="kw">in</span> SELECTED]</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>clean <span class="op">=</span> pd.concat([</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>    df[ID_COLS].rename(columns<span class="op">=</span><span class="bu">str</span>.lower).rename(columns<span class="op">=</span>{<span class="st">"player_name"</span>: <span class="st">"player"</span>, <span class="st">"team_abbreviation"</span>: <span class="st">"team"</span>}),</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>    pd.DataFrame({<span class="st">"gp"</span>: df[<span class="st">"BaseTot_GP"</span>], <span class="st">"min"</span>: df[<span class="st">"BaseTot_MIN"</span>].<span class="bu">round</span>(<span class="dv">1</span>), <span class="st">"poss"</span>: df[<span class="st">"Adv_POSS"</span>],</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>                  <span class="st">"min_1000"</span>: df[<span class="st">"BaseTot_MIN"</span>] <span class="op">&gt;=</span> MIN_STRICT}),</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>    cand[SELECTED],</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>    z.add_prefix(<span class="st">"z_"</span>),</span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>    cand[others].add_prefix(<span class="st">"cand_"</span>),</span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>    pd.DataFrame({<span class="st">"out_pts_100"</span>: df[<span class="st">"Base100_PTS"</span>], <span class="st">"out_pie"</span>: df[<span class="st">"Adv_PIE"</span>],</span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>                  <span class="st">"out_off_rating"</span>: df[<span class="st">"Adv_OFF_RATING"</span>], <span class="st">"out_def_rating"</span>: df[<span class="st">"Adv_DEF_RATING"</span>],</span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a>                  <span class="st">"out_net_rating"</span>: df[<span class="st">"Adv_NET_RATING"</span>], <span class="st">"out_ts_pct"</span>: df[<span class="st">"Adv_TS_PCT"</span>],</span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a>                  <span class="st">"out_plus_minus_100"</span>: df[<span class="st">"Base100_PLUS_MINUS"</span>], <span class="st">"out_w_pct"</span>: df[<span class="st">"BaseTot_W_PCT"</span>]}),</span>
+<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a>], axis<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> clean.isna().<span class="bu">sum</span>().<span class="bu">sum</span>() <span class="op">==</span> <span class="dv">0</span></span>
+<span id="cb18-16"><a href="#cb18-16" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="kw">not</span> clean.duplicated([<span class="st">"season"</span>, <span class="st">"player_id"</span>]).<span class="bu">any</span>()</span>
+<span id="cb18-17"><a href="#cb18-17" aria-hidden="true" tabindex="-1"></a>clean.to_csv(OUT <span class="op">/</span> <span class="st">"nba_skills_clean.csv"</span>, index<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb18-18"><a href="#cb18-18" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Saved"</span>, OUT <span class="op">/</span> <span class="st">"nba_skills_clean.csv"</span>, clean.shape)</span>
+<span id="cb18-19"><a href="#cb18-19" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Before:"</span>, raw.shape, <span class="st">"-&gt; after:"</span>, clean.shape)</span>
+<span id="cb18-20"><a href="#cb18-20" aria-hidden="true" tabindex="-1"></a>clean.head()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Saved ../../data/processed-data/nba_skills_clean.csv (2357, 65)
+Before: (2357, 500) -&gt; after: (2357, 65)</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="12">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">season</th>
+<th data-quarto-table-cell-role="th">player_id</th>
+<th data-quarto-table-cell-role="th">player</th>
+<th data-quarto-table-cell-role="th">team</th>
+<th data-quarto-table-cell-role="th">age</th>
+<th data-quarto-table-cell-role="th">gp</th>
+<th data-quarto-table-cell-role="th">min</th>
+<th data-quarto-table-cell-role="th">poss</th>
+<th data-quarto-table-cell-role="th">min_1000</th>
+<th data-quarto-table-cell-role="th">usg_pct</th>
+<th data-quarto-table-cell-role="th">uast_fgm_share</th>
+<th data-quarto-table-cell-role="th">pullup_fga_100</th>
+<th data-quarto-table-cell-role="th">rim_fga_share</th>
+<th data-quarto-table-cell-role="th">mid_fga_share</th>
+<th data-quarto-table-cell-role="th">fg3a_rate</th>
+<th data-quarto-table-cell-role="th">ft_rate</th>
+<th data-quarto-table-cell-role="th">ast_pct</th>
+<th data-quarto-table-cell-role="th">tov_pct</th>
+<th data-quarto-table-cell-role="th">frontcourt_touches_100</th>
+<th data-quarto-table-cell-role="th">drives_100</th>
+<th data-quarto-table-cell-role="th">...</th>
+<th data-quarto-table-cell-role="th">cand_iso_pnr_freq</th>
+<th data-quarto-table-cell-role="th">cand_dribbles_per_touch</th>
+<th data-quarto-table-cell-role="th">cand_corner3_share</th>
+<th data-quarto-table-cell-role="th">cand_catch_shoot_fga_share</th>
+<th data-quarto-table-cell-role="th">cand_potential_ast_100</th>
+<th data-quarto-table-cell-role="th">cand_roll_cut_putback_freq</th>
+<th data-quarto-table-cell-role="th">cand_oreb_pct</th>
+<th data-quarto-table-cell-role="th">cand_rim_def_fga_100</th>
+<th data-quarto-table-cell-role="th">cand_deflections_100</th>
+<th data-quarto-table-cell-role="th">cand_contests_100</th>
+<th data-quarto-table-cell-role="th">cand_dfg_pct_diff</th>
+<th data-quarto-table-cell-role="th">cand_screen_assists_100</th>
+<th data-quarto-table-cell-role="th">out_pts_100</th>
+<th data-quarto-table-cell-role="th">out_pie</th>
+<th data-quarto-table-cell-role="th">out_off_rating</th>
+<th data-quarto-table-cell-role="th">out_def_rating</th>
+<th data-quarto-table-cell-role="th">out_net_rating</th>
+<th data-quarto-table-cell-role="th">out_ts_pct</th>
+<th data-quarto-table-cell-role="th">out_plus_minus_100</th>
+<th data-quarto-table-cell-role="th">out_w_pct</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>2020-21</td>
+<td>203932</td>
+<td>Aaron Gordon</td>
+<td>DEN</td>
+<td>25.0</td>
+<td>50</td>
+<td>1383.8</td>
+<td>2868</td>
+<td>True</td>
+<td>0.204</td>
+<td>0.420</td>
+<td>5.509066</td>
+<td>0.318637</td>
+<td>0.148297</td>
+<td>0.352705</td>
+<td>0.298597</td>
+<td>0.165</td>
+<td>11.8</td>
+<td>45.013947</td>
+<td>7.949791</td>
+<td>...</td>
+<td>0.187697</td>
+<td>2.83</td>
+<td>0.198864</td>
+<td>0.246493</td>
+<td>9.972106</td>
+<td>0.203470</td>
+<td>0.055</td>
+<td>4.114365</td>
+<td>1.778243</td>
+<td>6.589958</td>
+<td>-0.012</td>
+<td>0.906555</td>
+<td>21.5</td>
+<td>0.095</td>
+<td>112.5</td>
+<td>110.4</td>
+<td>2.1</td>
+<td>0.547</td>
+<td>2.1</td>
+<td>0.580</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>2020-21</td>
+<td>1628988</td>
+<td>Aaron Holiday</td>
+<td>IND</td>
+<td>24.0</td>
+<td>66</td>
+<td>1176.1</td>
+<td>2560</td>
+<td>True</td>
+<td>0.189</td>
+<td>0.359</td>
+<td>4.179688</td>
+<td>0.302752</td>
+<td>0.091743</td>
+<td>0.417431</td>
+<td>0.190367</td>
+<td>0.139</td>
+<td>9.9</td>
+<td>39.843750</td>
+<td>14.960938</td>
+<td>...</td>
+<td>0.235849</td>
+<td>2.61</td>
+<td>0.203297</td>
+<td>0.314220</td>
+<td>8.476562</td>
+<td>0.024528</td>
+<td>0.012</td>
+<td>3.437500</td>
+<td>3.789062</td>
+<td>7.968750</td>
+<td>0.015</td>
+<td>0.078125</td>
+<td>18.6</td>
+<td>0.057</td>
+<td>110.1</td>
+<td>110.3</td>
+<td>-0.2</td>
+<td>0.503</td>
+<td>0.1</td>
+<td>0.455</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>2020-21</td>
+<td>1630174</td>
+<td>Aaron Nesmith</td>
+<td>BOS</td>
+<td>21.0</td>
+<td>46</td>
+<td>668.7</td>
+<td>1409</td>
+<td>False</td>
+<td>0.133</td>
+<td>0.269</td>
+<td>2.200142</td>
+<td>0.219101</td>
+<td>0.056180</td>
+<td>0.606742</td>
+<td>0.157303</td>
+<td>0.047</td>
+<td>9.7</td>
+<td>30.872960</td>
+<td>5.180979</td>
+<td>...</td>
+<td>0.056122</td>
+<td>0.81</td>
+<td>0.407407</td>
+<td>0.522472</td>
+<td>3.264727</td>
+<td>0.076531</td>
+<td>0.041</td>
+<td>4.187367</td>
+<td>1.703336</td>
+<td>9.368346</td>
+<td>-0.004</td>
+<td>0.425834</td>
+<td>15.5</td>
+<td>0.060</td>
+<td>108.6</td>
+<td>109.1</td>
+<td>-0.5</td>
+<td>0.573</td>
+<td>-0.5</td>
+<td>0.478</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>2020-21</td>
+<td>201143</td>
+<td>Al Horford</td>
+<td>BOS</td>
+<td>35.0</td>
+<td>28</td>
+<td>781.8</td>
+<td>1639</td>
+<td>False</td>
+<td>0.221</td>
+<td>0.309</td>
+<td>2.074436</td>
+<td>0.213889</td>
+<td>0.169444</td>
+<td>0.422222</td>
+<td>0.061111</td>
+<td>0.206</td>
+<td>5.9</td>
+<td>65.832825</td>
+<td>3.355705</td>
+<td>...</td>
+<td>0.066313</td>
+<td>0.73</td>
+<td>0.118421</td>
+<td>0.438889</td>
+<td>8.907871</td>
+<td>0.331565</td>
+<td>0.034</td>
+<td>7.138499</td>
+<td>2.013423</td>
+<td>15.070165</td>
+<td>0.020</td>
+<td>3.782794</td>
+<td>24.3</td>
+<td>0.131</td>
+<td>102.2</td>
+<td>109.1</td>
+<td>-6.9</td>
+<td>0.538</td>
+<td>-6.2</td>
+<td>0.393</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>2020-21</td>
+<td>202329</td>
+<td>Al-Farouq Aminu</td>
+<td>CHI</td>
+<td>30.0</td>
+<td>23</td>
+<td>434.1</td>
+<td>887</td>
+<td>False</td>
+<td>0.138</td>
+<td>0.447</td>
+<td>1.014656</td>
+<td>0.363636</td>
+<td>0.121212</td>
+<td>0.373737</td>
+<td>0.222222</td>
+<td>0.101</td>
+<td>17.0</td>
+<td>35.625705</td>
+<td>4.284104</td>
+<td>...</td>
+<td>0.000000</td>
+<td>1.02</td>
+<td>0.243243</td>
+<td>0.353535</td>
+<td>7.891770</td>
+<td>0.277778</td>
+<td>0.050</td>
+<td>5.186020</td>
+<td>3.720406</td>
+<td>10.372041</td>
+<td>-0.050</td>
+<td>1.916573</td>
+<td>11.5</td>
+<td>0.075</td>
+<td>102.8</td>
+<td>109.0</td>
+<td>-6.2</td>
+<td>0.469</td>
+<td>-6.1</td>
+<td>0.217</td>
+</tr>
+</tbody>
+</table>
+
+<p>5 rows × 65 columns</p>
+</div>
+</div>
+</div>
+</section>
+<section id="subsetting-the-data-and-before-and-after-comparison" class="level2">
+<h2 class="anchored" data-anchor-id="subsetting-the-data-and-before-and-after-comparison">Subsetting the data and before-and-after comparison</h2>
+<p><em>AI use: the text and analysis in this section were drafted with Claude.</em><sup><a href="../../index.html#ref-claude_code">8</a></sup></p>
+<p><strong>Rows.</strong> The sample is every player with <strong>more than 400 regular-season minutes</strong> in a season, which was set at collection time. A per-100-possession rate built from fewer minutes rests on a few hundred possessions and swings a lot from a handful of plays. A stricter cut is available as the <code>min_1000</code> flag, so later pages can check whether results depend on low-minute players without having to re-clean. No player-season is dropped here: all 2,357 are kept.</p>
+<p><strong>Columns.</strong> Of the 500 raw columns, the clean table keeps identifiers, playing time, the 18 indicators and their z-scores, 12 dropped candidates (<code>cand_</code>) and 8 outcomes (<code>out_</code>). The rest are raw counts, ranks, percentages and duplicate columns that the indicators are built from or that are not needed. The table below compares a few raw count columns with the indicators built from them.</p>
+<div id="c5a1903f" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-14T23:02:26.560902Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-14T23:02:26.560771Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-14T23:02:26.588191Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-14T23:02:26.587247Z&quot;}}" data-execution_count="13">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Rows kept at each minutes threshold</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"player-seasons:"</span>, <span class="ss">f"</span><span class="sc">{</span><span class="bu">len</span>(clean)<span class="sc">:,}</span><span class="ss">"</span>, <span class="st">"| with 1,000+ minutes (min_1000):"</span>, <span class="ss">f"</span><span class="sc">{</span>clean[<span class="st">'min_1000'</span>]<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">:,}</span><span class="ss">"</span>,</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"(</span><span class="sc">{</span>clean[<span class="st">'min_1000'</span>]<span class="sc">.</span>mean()<span class="sc">:.0%}</span><span class="ss">)"</span>)</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Before and after: raw counts (vary with playing time) vs the rates built from them</span></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>pairs <span class="op">=</span> [(<span class="st">"PT_Drives_DRIVES"</span>, <span class="st">"drives_100"</span>), (<span class="st">"Hustle_BOX_OUTS"</span>, <span class="st">"box_outs_100"</span>),</span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>         (<span class="st">"PT_PullUpShot_PULL_UP_FGA"</span>, <span class="st">"pullup_fga_100"</span>), (<span class="st">"Zones_Restricted Area_FGA"</span>, <span class="st">"rim_fga_share"</span>)]</span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>before_after <span class="op">=</span> pd.concat({<span class="st">"before (raw count)"</span>: raw[[a <span class="cf">for</span> a, _ <span class="kw">in</span> pairs]].describe().T.set_axis([b <span class="cf">for</span> _, b <span class="kw">in</span> pairs]),</span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>                          <span class="st">"after (rate)"</span>: clean[[b <span class="cf">for</span> _, b <span class="kw">in</span> pairs]].describe().T}, axis<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a>corr_min <span class="op">=</span> pd.Series({b: raw[a].corr(raw[<span class="st">"BaseTot_MIN"</span>]) <span class="cf">for</span> a, b <span class="kw">in</span> pairs}, name<span class="op">=</span><span class="st">"r with minutes, raw"</span>)</span>
+<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a>corr_min_after <span class="op">=</span> pd.Series({b: clean[b].corr(clean[<span class="st">"min"</span>]) <span class="cf">for</span> _, b <span class="kw">in</span> pairs}, name<span class="op">=</span><span class="st">"r with minutes, rate"</span>)</span>
+<span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a>display(before_after.loc[:, (<span class="bu">slice</span>(<span class="va">None</span>), [<span class="st">"mean"</span>, <span class="st">"std"</span>, <span class="st">"min"</span>, <span class="st">"50%"</span>, <span class="st">"max"</span>])].<span class="bu">round</span>(<span class="dv">2</span>))</span>
+<span id="cb20-13"><a href="#cb20-13" aria-hidden="true" tabindex="-1"></a>pd.concat([corr_min, corr_min_after], axis<span class="op">=</span><span class="dv">1</span>).<span class="bu">round</span>(<span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>player-seasons: 2,357 | with 1,000+ minutes (min_1000): 1,601 (68%)</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th colspan="5" data-quarto-table-cell-role="th" data-halign="left">before (raw count)</th>
+<th colspan="5" data-quarto-table-cell-role="th" data-halign="left">after (rate)</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">mean</th>
+<th data-quarto-table-cell-role="th">std</th>
+<th data-quarto-table-cell-role="th">min</th>
+<th data-quarto-table-cell-role="th">50%</th>
+<th data-quarto-table-cell-role="th">max</th>
+<th data-quarto-table-cell-role="th">mean</th>
+<th data-quarto-table-cell-role="th">std</th>
+<th data-quarto-table-cell-role="th">min</th>
+<th data-quarto-table-cell-role="th">50%</th>
+<th data-quarto-table-cell-role="th">max</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">drives_100</th>
+<td>321.73</td>
+<td>322.38</td>
+<td>0.0</td>
+<td>212.0</td>
+<td>2291.0</td>
+<td>9.85</td>
+<td>7.43</td>
+<td>0.00</td>
+<td>8.10</td>
+<td>41.55</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">box_outs_100</th>
+<td>40.84</td>
+<td>42.46</td>
+<td>0.0</td>
+<td>25.0</td>
+<td>290.0</td>
+<td>1.48</td>
+<td>1.41</td>
+<td>0.00</td>
+<td>0.91</td>
+<td>9.08</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">pullup_fga_100</th>
+<td>132.28</td>
+<td>159.51</td>
+<td>0.0</td>
+<td>71.0</td>
+<td>992.0</td>
+<td>3.88</td>
+<td>3.57</td>
+<td>0.00</td>
+<td>2.76</td>
+<td>18.22</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">rim_fga_share</th>
+<td>152.18</td>
+<td>111.79</td>
+<td>1.0</td>
+<td>121.0</td>
+<td>853.0</td>
+<td>0.31</td>
+<td>0.18</td>
+<td>0.01</td>
+<td>0.27</td>
+<td>0.99</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="13">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">r with minutes, raw</th>
+<th data-quarto-table-cell-role="th">r with minutes, rate</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">drives_100</th>
+<td>0.65</td>
+<td>0.29</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">box_outs_100</th>
+<td>0.28</td>
+<td>-0.16</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">pullup_fga_100</th>
+<td>0.62</td>
+<td>0.36</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">rim_fga_share</th>
+<td>0.68</td>
+<td>-0.12</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p><strong>What the output shows.</strong> How many player-seasons pass each minutes threshold, summary statistics of four raw count columns next to the indicators built from them, and the correlation of each with minutes played.</p>
+<p><strong>Reading it.</strong> As raw counts, drives, pull-ups and rim attempts correlate 0.62 to 0.68 with minutes played: a starter simply has more of everything than a bench player. As rates and shares, those correlations fall to 0.29, 0.36 and −0.12. The small positive correlation that remains for drives and pull-ups is real rather than an artefact: on-ball creators are also the players coaches give the most minutes. Box-outs are only weakly tied to minutes even as a count (0.28), and slightly negative as a rate. The conversion is the main purpose of the cleaning step, because it lets the indicators describe <em>how</em> a player plays rather than <em>how much</em>.</p>
+</section>
+<section id="join-the-mvp-voting" class="level2">
+<h2 class="anchored" data-anchor-id="join-the-mvp-voting">Join the MVP voting</h2>
+<p><em>AI use: the text and analysis in this section were drafted with Claude.</em><sup><a href="../../index.html#ref-claude_code">8</a></sup></p>
+<p>Basketball-Reference and NBA.com spell some names differently. Both keep accents (Jokić, Dončić), but they differ on suffixes: NBA.com lists <strong>Jimmy Butler III</strong> and Basketball-Reference lists <strong>Jimmy Butler</strong>. A normalized key (accents stripped, lowercase, punctuation and generational suffixes removed) handles this and any similar case in future seasons. Traded players are listed as <code>TOT</code> by Basketball-Reference, so the join is on season and name, not team.</p>
+<div id="6311acc7" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-14T23:02:26.590215Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-14T23:02:26.590064Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-14T23:02:26.620353Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-14T23:02:26.619475Z&quot;}}" data-execution_count="14">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>SUFFIX <span class="op">=</span> re.<span class="bu">compile</span>(<span class="vs">r"</span><span class="dv">\b</span><span class="kw">(</span><span class="vs">jr</span><span class="cf">|</span><span class="vs">sr</span><span class="cf">|</span><span class="vs">ii</span><span class="cf">|</span><span class="vs">iii</span><span class="cf">|</span><span class="vs">iv</span><span class="cf">|</span><span class="vs">v</span><span class="kw">)</span><span class="dv">\b</span><span class="vs">"</span>)</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> name_key(name: <span class="bu">str</span>) <span class="op">-&gt;</span> <span class="bu">str</span>:</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>    s <span class="op">=</span> unicodedata.normalize(<span class="st">"NFKD"</span>, name).encode(<span class="st">"ascii"</span>, <span class="st">"ignore"</span>).decode()</span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>    s <span class="op">=</span> re.sub(<span class="vs">r"</span><span class="pp">[.'</span><span class="ch">\u2019</span><span class="pp">]</span><span class="vs">"</span>, <span class="st">""</span>, s.lower())</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>    s <span class="op">=</span> SUFFIX.sub(<span class="st">""</span>, s.replace(<span class="st">"-"</span>, <span class="st">" "</span>))</span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> re.sub(<span class="vs">r"</span><span class="dv">\s</span><span class="op">+</span><span class="vs">"</span>, <span class="st">" "</span>, s).strip()</span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Naive join first, to show what breaks</span></span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a>naive <span class="op">=</span> mvp_raw.merge(clean[[<span class="st">"season"</span>, <span class="st">"player"</span>]], left_on<span class="op">=</span>[<span class="st">"SEASON"</span>, <span class="st">"player"</span>],</span>
+<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a>                      right_on<span class="op">=</span>[<span class="st">"season"</span>, <span class="st">"player"</span>], how<span class="op">=</span><span class="st">"left"</span>, indicator<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb22-12"><a href="#cb22-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Unmatched on exact name:"</span>, naive.loc[naive._merge <span class="op">==</span> <span class="st">"left_only"</span>, [<span class="st">"SEASON"</span>, <span class="st">"player"</span>]].values.tolist())</span>
+<span id="cb22-13"><a href="#cb22-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-14"><a href="#cb22-14" aria-hidden="true" tabindex="-1"></a>clean[<span class="st">"name_key"</span>] <span class="op">=</span> clean[<span class="st">"player"</span>].<span class="bu">map</span>(name_key)</span>
+<span id="cb22-15"><a href="#cb22-15" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="kw">not</span> clean.duplicated([<span class="st">"season"</span>, <span class="st">"name_key"</span>]).<span class="bu">any</span>(), <span class="st">"two players share a normalized name in one season"</span></span>
+<span id="cb22-16"><a href="#cb22-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-17"><a href="#cb22-17" aria-hidden="true" tabindex="-1"></a>mvp <span class="op">=</span> (mvp_raw.assign(name_key<span class="op">=</span>mvp_raw[<span class="st">"player"</span>].<span class="bu">map</span>(name_key),</span>
+<span id="cb22-18"><a href="#cb22-18" aria-hidden="true" tabindex="-1"></a>                      mvp_rank<span class="op">=</span>mvp_raw[<span class="st">"rank"</span>].<span class="bu">str</span>.rstrip(<span class="st">"T"</span>).astype(<span class="bu">int</span>))</span>
+<span id="cb22-19"><a href="#cb22-19" aria-hidden="true" tabindex="-1"></a>              .rename(columns<span class="op">=</span>{<span class="st">"SEASON"</span>: <span class="st">"season"</span>, <span class="st">"player"</span>: <span class="st">"player_bref"</span>, <span class="st">"award_share"</span>: <span class="st">"award_share"</span>,</span>
+<span id="cb22-20"><a href="#cb22-20" aria-hidden="true" tabindex="-1"></a>                               <span class="st">"votes_first"</span>: <span class="st">"votes_first"</span>, <span class="st">"points_won"</span>: <span class="st">"points_won"</span>}))</span>
+<span id="cb22-21"><a href="#cb22-21" aria-hidden="true" tabindex="-1"></a>mvp <span class="op">=</span> mvp[[<span class="st">"season"</span>, <span class="st">"name_key"</span>, <span class="st">"player_bref"</span>, <span class="st">"player_id_bref"</span>, <span class="st">"mvp_rank"</span>, <span class="st">"votes_first"</span>, <span class="st">"points_won"</span>, <span class="st">"award_share"</span>]]</span>
+<span id="cb22-22"><a href="#cb22-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-23"><a href="#cb22-23" aria-hidden="true" tabindex="-1"></a>joined <span class="op">=</span> clean.merge(mvp, on<span class="op">=</span>[<span class="st">"season"</span>, <span class="st">"name_key"</span>], how<span class="op">=</span><span class="st">"left"</span>, validate<span class="op">=</span><span class="st">"one_to_one"</span>)</span>
+<span id="cb22-24"><a href="#cb22-24" aria-hidden="true" tabindex="-1"></a>matched <span class="op">=</span> joined[<span class="st">"player_bref"</span>].notna().<span class="bu">sum</span>()</span>
+<span id="cb22-25"><a href="#cb22-25" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Matched </span><span class="sc">{</span>matched<span class="sc">}</span><span class="ss"> of </span><span class="sc">{</span><span class="bu">len</span>(mvp_raw)<span class="sc">}</span><span class="ss"> vote-getters"</span>)</span>
+<span id="cb22-26"><a href="#cb22-26" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> matched <span class="op">==</span> <span class="bu">len</span>(mvp_raw)</span>
+<span id="cb22-27"><a href="#cb22-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-28"><a href="#cb22-28" aria-hidden="true" tabindex="-1"></a>fixed <span class="op">=</span> joined.loc[joined.player_bref.notna() <span class="op">&amp;</span> (joined.player <span class="op">!=</span> joined.player_bref), [<span class="st">"season"</span>, <span class="st">"player"</span>, <span class="st">"player_bref"</span>]]</span>
+<span id="cb22-29"><a href="#cb22-29" aria-hidden="true" tabindex="-1"></a>fixed</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Unmatched on exact name: [['2022-23', 'Jimmy Butler']]
+Matched 69 of 69 vote-getters</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="14">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">season</th>
+<th data-quarto-table-cell-role="th">player</th>
+<th data-quarto-table-cell-role="th">player_bref</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">958</th>
+<td>2022-23</td>
+<td>Jimmy Butler III</td>
+<td>Jimmy Butler</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p><strong>Targets.</strong> Players with no votes get <code>award_share = 0</code>.</p>
+<ul>
+<li><code>award_share</code> (regression): Basketball-Reference vote share, points won / maximum points.</li>
+<li><code>got_votes</code> (binary): received at least one MVP vote.</li>
+<li><code>mvp_tier</code> (multiclass): <code>top3</code> (rank 1 to 3), <code>votes</code> (any other vote-getter), or <code>none</code>.</li>
+</ul>
+<div id="06462e8d" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-14T23:02:26.622208Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-14T23:02:26.622061Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-14T23:02:26.768982Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-14T23:02:26.767914Z&quot;}}" data-execution_count="15">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>joined[<span class="st">"award_share"</span>] <span class="op">=</span> joined[<span class="st">"award_share"</span>].fillna(<span class="fl">0.0</span>)</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>joined[[<span class="st">"votes_first"</span>, <span class="st">"points_won"</span>]] <span class="op">=</span> joined[[<span class="st">"votes_first"</span>, <span class="st">"points_won"</span>]].fillna(<span class="dv">0</span>).astype(<span class="bu">int</span>)</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>joined[<span class="st">"got_votes"</span>] <span class="op">=</span> joined[<span class="st">"mvp_rank"</span>].notna()</span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>joined[<span class="st">"mvp_tier"</span>] <span class="op">=</span> np.select([joined[<span class="st">"mvp_rank"</span>] <span class="op">&lt;=</span> <span class="dv">3</span>, joined[<span class="st">"got_votes"</span>]], [<span class="st">"top3"</span>, <span class="st">"votes"</span>], <span class="st">"none"</span>)</span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>joined <span class="op">=</span> joined.drop(columns<span class="op">=</span>[<span class="st">"name_key"</span>])</span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a>clean <span class="op">=</span> clean.drop(columns<span class="op">=</span>[<span class="st">"name_key"</span>])</span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a>joined.to_csv(OUT <span class="op">/</span> <span class="st">"nba_skills_mvp.csv"</span>, index<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Saved"</span>, OUT <span class="op">/</span> <span class="st">"nba_skills_mvp.csv"</span>, joined.shape)</span>
+<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a>pd.crosstab(joined[<span class="st">"season"</span>], joined[<span class="st">"mvp_tier"</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Saved ../../data/processed-data/nba_skills_mvp.csv (2357, 73)</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="15">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">mvp_tier</th>
+<th data-quarto-table-cell-role="th">none</th>
+<th data-quarto-table-cell-role="th">top3</th>
+<th data-quarto-table-cell-role="th">votes</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">season</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2020-21</th>
+<td>363</td>
+<td>3</td>
+<td>12</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">2021-22</th>
+<td>384</td>
+<td>3</td>
+<td>9</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2022-23</th>
+<td>375</td>
+<td>3</td>
+<td>10</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">2023-24</th>
+<td>376</td>
+<td>3</td>
+<td>6</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2024-25</th>
+<td>389</td>
+<td>3</td>
+<td>9</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">2025-26</th>
+<td>401</td>
+<td>3</td>
+<td>5</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div id="1ec3413a" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-14T23:02:26.770725Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-14T23:02:26.770596Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-14T23:02:26.780414Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-14T23:02:26.779849Z&quot;}}" data-execution_count="16">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>joined.sort_values(<span class="st">"award_share"</span>, ascending<span class="op">=</span><span class="va">False</span>)[</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>    [<span class="st">"season"</span>, <span class="st">"player"</span>, <span class="st">"team"</span>, <span class="st">"award_share"</span>, <span class="st">"mvp_tier"</span>, <span class="st">"usg_pct"</span>, <span class="st">"ast_pct"</span>, <span class="st">"drives_100"</span>, <span class="st">"rim_fga_share"</span>]].head(<span class="dv">8</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="16">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">season</th>
+<th data-quarto-table-cell-role="th">player</th>
+<th data-quarto-table-cell-role="th">team</th>
+<th data-quarto-table-cell-role="th">award_share</th>
+<th data-quarto-table-cell-role="th">mvp_tier</th>
+<th data-quarto-table-cell-role="th">usg_pct</th>
+<th data-quarto-table-cell-role="th">ast_pct</th>
+<th data-quarto-table-cell-role="th">drives_100</th>
+<th data-quarto-table-cell-role="th">rim_fga_share</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">283</th>
+<td>2020-21</td>
+<td>Nikola Jokić</td>
+<td>DEN</td>
+<td>0.961</td>
+<td>top3</td>
+<td>0.293</td>
+<td>0.377</td>
+<td>6.471282</td>
+<td>0.303171</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">2305</th>
+<td>2025-26</td>
+<td>Shai Gilgeous-Alexander</td>
+<td>OKC</td>
+<td>0.939</td>
+<td>top3</td>
+<td>0.323</td>
+<td>0.332</td>
+<td>36.530442</td>
+<td>0.276306</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">1452</th>
+<td>2023-24</td>
+<td>Nikola Jokić</td>
+<td>DEN</td>
+<td>0.935</td>
+<td>top3</td>
+<td>0.288</td>
+<td>0.391</td>
+<td>7.447759</td>
+<td>0.338058</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">962</th>
+<td>2022-23</td>
+<td>Joel Embiid</td>
+<td>PHI</td>
+<td>0.915</td>
+<td>top3</td>
+<td>0.370</td>
+<td>0.233</td>
+<td>8.967450</td>
+<td>0.317771</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">1897</th>
+<td>2024-25</td>
+<td>Shai Gilgeous-Alexander</td>
+<td>OKC</td>
+<td>0.913</td>
+<td>top3</td>
+<td>0.336</td>
+<td>0.299</td>
+<td>41.548785</td>
+<td>0.254831</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">671</th>
+<td>2021-22</td>
+<td>Nikola Jokić</td>
+<td>DEN</td>
+<td>0.875</td>
+<td>top3</td>
+<td>0.309</td>
+<td>0.388</td>
+<td>5.996885</td>
+<td>0.371472</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">1848</th>
+<td>2024-25</td>
+<td>Nikola Jokić</td>
+<td>DEN</td>
+<td>0.787</td>
+<td>top3</td>
+<td>0.285</td>
+<td>0.398</td>
+<td>12.154999</td>
+<td>0.315982</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">570</th>
+<td>2021-22</td>
+<td>Joel Embiid</td>
+<td>PHI</td>
+<td>0.706</td>
+<td>top3</td>
+<td>0.375</td>
+<td>0.236</td>
+<td>7.693966</td>
+<td>0.291604</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</section>
+<section id="data-types-and-formatting" class="level2">
+<h2 class="anchored" data-anchor-id="data-types-and-formatting">Data types and formatting</h2>
+<p><em>AI use: the text and analysis in this section were drafted with Claude.</em><sup><a href="../../index.html#ref-claude_code">8</a></sup></p>
+<p>The raw tables mix NBA.com’s upper-case column names (<code>BaseTot_MIN</code>, <code>Adv_USG_PCT</code>) with Basketball-Reference’s lower-case ones. The clean tables use short snake-case names throughout. The checks below list the type of every column group in the final MVP table and the conversions that were needed:</p>
+<ul>
+<li><strong>Text:</strong> <code>season</code> (a label such as <code>2025-26</code>, kept as text because it is an identifier, not a number; it sorts correctly as text), <code>player</code>, <code>team</code>, <code>player_bref</code>, <code>player_id_bref</code>.</li>
+<li><strong>Integers:</strong> ids, games, possessions, first-place votes and points won. <code>mvp_rank</code> is a whole number too, but it is stored as a float because it is empty for players without votes, and a standard pandas integer column cannot hold missing values.</li>
+<li><strong>Floats:</strong> minutes (rounded to 0.1), the indicators, their z-scores and the outcomes.</li>
+<li><strong>Booleans:</strong> <code>min_1000</code> and <code>got_votes</code>.</li>
+<li><strong>Categorical target:</strong> <code>mvp_tier</code> is stored as a readable label (<code>none</code>, <code>votes</code>, <code>top3</code>). It is ordered, and the modelling page encodes it as 0 / 1 / 2.</li>
+</ul>
+<p>Two conversions mattered. Basketball-Reference writes ties as <code>13T</code>, so <code>rank</code> is text in the raw file and is converted to an integer after stripping the <code>T</code>; without that, the top-3 rule could not be computed. And players without votes have empty voting columns after the join; vote counts and points are set to 0 and <code>award_share</code> to 0.0, while <code>mvp_rank</code> and the Basketball-Reference ids stay empty, because a player without votes has no rank.</p>
+<div id="61a01246" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-14T23:02:26.782557Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-14T23:02:26.782418Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-14T23:02:26.796159Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-14T23:02:26.795447Z&quot;}}" data-execution_count="17">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>groups <span class="op">=</span> {</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"identifiers (text)"</span>: [<span class="st">"season"</span>, <span class="st">"player"</span>, <span class="st">"team"</span>, <span class="st">"player_bref"</span>, <span class="st">"player_id_bref"</span>],</span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"ids and counts"</span>: [<span class="st">"player_id"</span>, <span class="st">"gp"</span>, <span class="st">"poss"</span>, <span class="st">"mvp_rank"</span>, <span class="st">"votes_first"</span>, <span class="st">"points_won"</span>],</span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"minutes and age"</span>: [<span class="st">"min"</span>, <span class="st">"age"</span>],</span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"18 indicators"</span>: SELECTED,</span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"18 z-scores"</span>: [<span class="st">"z_"</span> <span class="op">+</span> c <span class="cf">for</span> c <span class="kw">in</span> SELECTED],</span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">"candidates and outcomes"</span>: [c <span class="cf">for</span> c <span class="kw">in</span> joined.columns <span class="cf">if</span> c.startswith((<span class="st">"cand_"</span>, <span class="st">"out_"</span>))],</span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">"flags"</span>: [<span class="st">"min_1000"</span>, <span class="st">"got_votes"</span>],</span>
+<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">"targets"</span>: [<span class="st">"award_share"</span>, <span class="st">"mvp_tier"</span>],</span>
+<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb27-11"><a href="#cb27-11" aria-hidden="true" tabindex="-1"></a>pd.DataFrame({g: {<span class="st">"columns"</span>: <span class="bu">len</span>(c), <span class="st">"dtypes"</span>: <span class="st">", "</span>.join(<span class="bu">sorted</span>(<span class="bu">set</span>(joined[c].dtypes.astype(<span class="bu">str</span>)))),</span>
+<span id="cb27-12"><a href="#cb27-12" aria-hidden="true" tabindex="-1"></a>                  <span class="st">"missing cells"</span>: <span class="bu">int</span>(joined[c].isna().<span class="bu">sum</span>().<span class="bu">sum</span>())} <span class="cf">for</span> g, c <span class="kw">in</span> groups.items()}).T</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="17">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">columns</th>
+<th data-quarto-table-cell-role="th">dtypes</th>
+<th data-quarto-table-cell-role="th">missing cells</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">identifiers (text)</th>
+<td>5</td>
+<td>str</td>
+<td>4576</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">ids and counts</th>
+<td>6</td>
+<td>float64, int64</td>
+<td>2288</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">minutes and age</th>
+<td>2</td>
+<td>float64</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">18 indicators</th>
+<td>18</td>
+<td>float64</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">18 z-scores</th>
+<td>18</td>
+<td>float64</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">candidates and outcomes</th>
+<td>20</td>
+<td>float64</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">flags</th>
+<td>2</td>
+<td>bool</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">targets</th>
+<td>2</td>
+<td>float64, str</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div id="3fb4255d" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-14T23:02:26.798021Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-14T23:02:26.797876Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-14T23:02:26.805793Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-14T23:02:26.804613Z&quot;}}" data-execution_count="18">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="co"># The tie markers in Basketball-Reference ranks, before and after conversion</span></span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>ties <span class="op">=</span> mvp_raw[mvp_raw[<span class="st">"rank"</span>].astype(<span class="bu">str</span>).<span class="bu">str</span>.endswith(<span class="st">"T"</span>)]</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"tied ranks in the raw voting table: </span><span class="sc">{</span><span class="bu">len</span>(ties)<span class="sc">}</span><span class="ss"> of </span><span class="sc">{</span><span class="bu">len</span>(mvp_raw)<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>ties[[<span class="st">"SEASON"</span>, <span class="st">"player"</span>, <span class="st">"rank"</span>]].assign(mvp_rank<span class="op">=</span>ties[<span class="st">"rank"</span>].<span class="bu">str</span>.rstrip(<span class="st">"T"</span>).astype(<span class="bu">int</span>)).head(<span class="dv">6</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>tied ranks in the raw voting table: 15 of 69</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="18">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">SEASON</th>
+<th data-quarto-table-cell-role="th">player</th>
+<th data-quarto-table-cell-role="th">rank</th>
+<th data-quarto-table-cell-role="th">mvp_rank</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">12</th>
+<td>2020-21</td>
+<td>James Harden</td>
+<td>13T</td>
+<td>13</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">13</th>
+<td>2020-21</td>
+<td>LeBron James</td>
+<td>13T</td>
+<td>13</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">14</th>
+<td>2020-21</td>
+<td>Kawhi Leonard</td>
+<td>13T</td>
+<td>13</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">24</th>
+<td>2021-22</td>
+<td>DeMar DeRozan</td>
+<td>10T</td>
+<td>10</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">25</th>
+<td>2021-22</td>
+<td>Kevin Durant</td>
+<td>10T</td>
+<td>10</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">26</th>
+<td>2021-22</td>
+<td>LeBron James</td>
+<td>10T</td>
+<td>10</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p><strong>Reading it.</strong> Every column group has the expected type. The only missing cells are <code>mvp_rank</code> and the two Basketball-Reference identifier columns for the 2,288 player-seasons without votes, which is missing by design. 15 of the 69 vote-getters have tied ranks; all ties are below the top 3, so the <code>top3</code> tier is never ambiguous.</p>
+</section>
+<section id="indicator-dictionary" class="level2">
+<h2 class="anchored" data-anchor-id="indicator-dictionary">Indicator dictionary</h2>
+<p><em>AI use: the text and analysis in this section were drafted with Claude.</em><sup><a href="../../index.html#ref-claude_code">8</a></sup></p>
+<p>A small table with one row per candidate indicator: its skill area, source and formula, whether it was selected, and why. The selected rows are shown below; all 30 candidates are written up in the <a href="../../technical-details/data-cleaning/indicator-dictionary.html">indicator dictionary</a>. It is not saved as a data file.</p>
+<div id="bb2d90fd" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-14T23:02:26.807748Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-14T23:02:26.807617Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-14T23:02:26.865730Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-14T23:02:26.864740Z&quot;}}" data-execution_count="19">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>SOURCE <span class="op">=</span> {</span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a> <span class="st">"usg_pct"</span>: <span class="st">"Adv USG_PCT"</span>, <span class="st">"uast_fgm_share"</span>: <span class="st">"Scoring PCT_UAST_FGM"</span>, <span class="st">"pullup_fga_100"</span>: <span class="st">"PT:PullUpShot PULL_UP_FGA / POSS x 100"</span>,</span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a> <span class="st">"iso_pnr_freq"</span>: <span class="st">"Syn Isolation + PRBallHandler POSS / all Synergy POSS"</span>, <span class="st">"dribbles_per_touch"</span>: <span class="st">"PT:Possessions AVG_DRIB_PER_TOUCH"</span>,</span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a> <span class="st">"rim_fga_share"</span>: <span class="st">"Zones Restricted Area FGA / zone FGA"</span>, <span class="st">"mid_fga_share"</span>: <span class="st">"Zones Mid-Range FGA / zone FGA"</span>,</span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a> <span class="st">"fg3a_rate"</span>: <span class="st">"BaseTot FG3A / FGA"</span>, <span class="st">"corner3_share"</span>: <span class="st">"Zones (Left + Right Corner 3) FGA / FG3A"</span>, <span class="st">"ft_rate"</span>: <span class="st">"BaseTot FTA / FGA"</span>,</span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a> <span class="st">"catch_shoot_fga_share"</span>: <span class="st">"PT:CatchShoot CATCH_SHOOT_FGA / FGA"</span>, <span class="st">"ast_pct"</span>: <span class="st">"Adv AST_PCT"</span>,</span>
+<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a> <span class="st">"potential_ast_100"</span>: <span class="st">"PT:Passing POTENTIAL_AST / POSS x 100"</span>, <span class="st">"tov_pct"</span>: <span class="st">"Adv TM_TOV_PCT"</span>,</span>
+<span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a> <span class="st">"frontcourt_touches_100"</span>: <span class="st">"PT:Possessions FRONT_CT_TOUCHES / POSS x 100"</span>, <span class="st">"drives_100"</span>: <span class="st">"PT:Drives DRIVES / POSS x 100"</span>,</span>
+<span id="cb30-9"><a href="#cb30-9" aria-hidden="true" tabindex="-1"></a> <span class="st">"paint_post_touches_100"</span>: <span class="st">"PT:Possessions (PAINT + POST)_TOUCHES / POSS x 100"</span>,</span>
+<span id="cb30-10"><a href="#cb30-10" aria-hidden="true" tabindex="-1"></a> <span class="st">"roll_cut_putback_freq"</span>: <span class="st">"Syn PRRollman + Cut + OffRebound POSS / all Synergy POSS"</span>, <span class="st">"oreb_pct"</span>: <span class="st">"Adv OREB_PCT"</span>,</span>
+<span id="cb30-11"><a href="#cb30-11" aria-hidden="true" tabindex="-1"></a> <span class="st">"stl_100"</span>: <span class="st">"Base100 STL"</span>, <span class="st">"blk_100"</span>: <span class="st">"Base100 BLK"</span>, <span class="st">"dreb_pct"</span>: <span class="st">"Adv DREB_PCT"</span>,</span>
+<span id="cb30-12"><a href="#cb30-12" aria-hidden="true" tabindex="-1"></a> <span class="st">"rim_def_fga_100"</span>: <span class="st">"PT:Defense DEF_RIM_FGA / POSS x 100"</span>, <span class="st">"deflections_100"</span>: <span class="st">"Hustle DEFLECTIONS / POSS x 100"</span>,</span>
+<span id="cb30-13"><a href="#cb30-13" aria-hidden="true" tabindex="-1"></a> <span class="st">"contests_100"</span>: <span class="st">"Hustle CONTESTED_SHOTS / POSS x 100"</span>, <span class="st">"dfg_pct_diff"</span>: <span class="st">"PtDef PCT_PLUSMINUS"</span>,</span>
+<span id="cb30-14"><a href="#cb30-14" aria-hidden="true" tabindex="-1"></a> <span class="st">"avg_speed"</span>: <span class="st">"PT:SpeedDistance AVG_SPEED"</span>, <span class="st">"screen_assists_100"</span>: <span class="st">"Hustle SCREEN_ASSISTS / POSS x 100"</span>,</span>
+<span id="cb30-15"><a href="#cb30-15" aria-hidden="true" tabindex="-1"></a> <span class="st">"box_outs_100"</span>: <span class="st">"Hustle BOX_OUTS / POSS x 100"</span>, <span class="st">"loose_balls_100"</span>: <span class="st">"Hustle LOOSE_BALLS_RECOVERED / POSS x 100"</span>,</span>
+<span id="cb30-16"><a href="#cb30-16" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb30-17"><a href="#cb30-17" aria-hidden="true" tabindex="-1"></a>dictionary <span class="op">=</span> pd.DataFrame({</span>
+<span id="cb30-18"><a href="#cb30-18" aria-hidden="true" tabindex="-1"></a>    <span class="st">"column"</span>: [c <span class="cf">if</span> c <span class="kw">in</span> SELECTED <span class="cf">else</span> <span class="ss">f"cand_</span><span class="sc">{</span>c<span class="sc">}</span><span class="ss">"</span> <span class="cf">for</span> c <span class="kw">in</span> cand.columns],</span>
+<span id="cb30-19"><a href="#cb30-19" aria-hidden="true" tabindex="-1"></a>    <span class="st">"indicator"</span>: cand.columns,</span>
+<span id="cb30-20"><a href="#cb30-20" aria-hidden="true" tabindex="-1"></a>    <span class="st">"skill_area"</span>: [AREA[c] <span class="cf">for</span> c <span class="kw">in</span> cand.columns],</span>
+<span id="cb30-21"><a href="#cb30-21" aria-hidden="true" tabindex="-1"></a>    <span class="st">"selected"</span>: [c <span class="kw">in</span> SELECTED <span class="cf">for</span> c <span class="kw">in</span> cand.columns],</span>
+<span id="cb30-22"><a href="#cb30-22" aria-hidden="true" tabindex="-1"></a>    <span class="st">"source_and_formula"</span>: [SOURCE[c] <span class="cf">for</span> c <span class="kw">in</span> cand.columns],</span>
+<span id="cb30-23"><a href="#cb30-23" aria-hidden="true" tabindex="-1"></a>    <span class="st">"reason"</span>: [REASON[c] <span class="cf">for</span> c <span class="kw">in</span> cand.columns],</span>
+<span id="cb30-24"><a href="#cb30-24" aria-hidden="true" tabindex="-1"></a>}).sort_values([<span class="st">"selected"</span>, <span class="st">"skill_area"</span>], ascending<span class="op">=</span>[<span class="va">False</span>, <span class="va">True</span>])</span>
+<span id="cb30-25"><a href="#cb30-25" aria-hidden="true" tabindex="-1"></a>dictionary.loc[dictionary.selected, [<span class="st">"indicator"</span>, <span class="st">"skill_area"</span>, <span class="st">"reason"</span>]].style.hide(axis<span class="op">=</span><span class="st">"index"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="19">
+<style type="text/css">
+</style>
+
+<table id="T_86449" class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th id="T_86449_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">indicator</th>
+<th id="T_86449_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">skill_area</th>
+<th id="T_86449_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">reason</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td id="T_86449_row0_col0" class="data row0 col0">avg_speed</td>
+<td id="T_86449_row0_col1" class="data row0 col1">Activity</td>
+<td id="T_86449_row0_col2" class="data row0 col2">Average speed on court. The only pure movement measure, and nearly independent of everything else.</td>
+</tr>
+<tr class="even">
+<td id="T_86449_row1_col0" class="data row1 col0">box_outs_100</td>
+<td id="T_86449_row1_col1" class="data row1 col1">Activity</td>
+<td id="T_86449_row1_col2" class="data row1 col2">Box-outs per 100 possessions. The physical, off-ball work that rebound totals miss. Kept over screen assists (r = 0.86) and roll/cut frequency because it is less tied to one offensive role.</td>
+</tr>
+<tr class="odd">
+<td id="T_86449_row2_col0" class="data row2 col0">loose_balls_100</td>
+<td id="T_86449_row2_col1" class="data row2 col1">Activity</td>
+<td id="T_86449_row2_col2" class="data row2 col2">Loose balls recovered per 100 possessions. Effort plays. Nearly uncorrelated with the other indicators.</td>
+</tr>
+<tr class="even">
+<td id="T_86449_row3_col0" class="data row3 col0">stl_100</td>
+<td id="T_86449_row3_col1" class="data row3 col1">Defense</td>
+<td id="T_86449_row3_col2" class="data row3 col2">Steals per 100 possessions. Perimeter disruption. Kept over deflections (r = 0.88) because it has the longer, cleaner record.</td>
+</tr>
+<tr class="odd">
+<td id="T_86449_row4_col0" class="data row4 col0">blk_100</td>
+<td id="T_86449_row4_col1" class="data row4 col1">Defense</td>
+<td id="T_86449_row4_col2" class="data row4 col2">Blocks per 100 possessions. Rim protection. Kept over rim shots defended and contests, which correlate with it and with each other (r = 0.87).</td>
+</tr>
+<tr class="even">
+<td id="T_86449_row5_col0" class="data row5 col0">dreb_pct</td>
+<td id="T_86449_row5_col1" class="data row5 col1">Defense</td>
+<td id="T_86449_row5_col2" class="data row5 col2">Share of available defensive rebounds a player grabs. Finishing the defensive possession, a different big-man skill from shot blocking (r &lt; 0.75).</td>
+</tr>
+<tr class="odd">
+<td id="T_86449_row6_col0" class="data row6 col0">ast_pct</td>
+<td id="T_86449_row6_col1" class="data row6 col1">Playmaking</td>
+<td id="T_86449_row6_col2" class="data row6 col2">Share of teammates' made shots a player assisted while on court. The standard playmaking rate. Kept over potential assists (r = 0.97) because it is the better-known measure and the two are nearly identical.</td>
+</tr>
+<tr class="even">
+<td id="T_86449_row7_col0" class="data row7 col0">tov_pct</td>
+<td id="T_86449_row7_col1" class="data row7 col1">Playmaking</td>
+<td id="T_86449_row7_col2" class="data row7 col2">Turnovers per 100 plays. Ball security, the cost side of playmaking. Almost uncorrelated with the other indicators, so it adds new information.</td>
+</tr>
+<tr class="odd">
+<td id="T_86449_row8_col0" class="data row8 col0">frontcourt_touches_100</td>
+<td id="T_86449_row8_col1" class="data row8 col1">Playmaking</td>
+<td id="T_86449_row8_col2" class="data row8 col2">Front-court touches per 100 possessions. How often the offense runs through a player, separate from how often they shoot (r = 0.58 with usage).</td>
+</tr>
+<tr class="even">
+<td id="T_86449_row9_col0" class="data row9 col0">drives_100</td>
+<td id="T_86449_row9_col1" class="data row9 col1">Rim attack and interior</td>
+<td id="T_86449_row9_col2" class="data row9 col2">Drives per 100 possessions. Direct tracking of attacking the basket off the dribble.</td>
+</tr>
+<tr class="odd">
+<td id="T_86449_row10_col0" class="data row10 col0">paint_post_touches_100</td>
+<td id="T_86449_row10_col1" class="data row10 col1">Rim attack and interior</td>
+<td id="T_86449_row10_col2" class="data row10 col2">Paint plus post touches per 100 possessions. Interior presence, the NBA counterpart of the paper's penalty-area presence. Kept over offensive rebound % (r = 0.86) because it covers the whole interior game, not only putbacks.</td>
+</tr>
+<tr class="even">
+<td id="T_86449_row11_col0" class="data row11 col0">usg_pct</td>
+<td id="T_86449_row11_col1" class="data row11 col1">Shot creation</td>
+<td id="T_86449_row11_col2" class="data row11 col2">Share of team plays a player ends while on court. The standard measure of offensive load, and the clearest sign of a primary option.</td>
+</tr>
+<tr class="odd">
+<td id="T_86449_row12_col0" class="data row12 col0">uast_fgm_share</td>
+<td id="T_86449_row12_col1" class="data row12 col1">Shot creation</td>
+<td id="T_86449_row12_col2" class="data row12 col2">Share of made shots that were not assisted. Separates players who create their own shot from finishers who are set up by others.</td>
+</tr>
+<tr class="even">
+<td id="T_86449_row13_col0" class="data row13 col0">pullup_fga_100</td>
+<td id="T_86449_row13_col1" class="data row13 col1">Shot creation</td>
+<td id="T_86449_row13_col2" class="data row13 col2">Pull-up attempts per 100 possessions. Direct tracking of shooting off the dribble, the core self-creation skill.</td>
+</tr>
+<tr class="odd">
+<td id="T_86449_row14_col0" class="data row14 col0">rim_fga_share</td>
+<td id="T_86449_row14_col1" class="data row14 col1">Shot profile</td>
+<td id="T_86449_row14_col2" class="data row14 col2">Share of attempts in the restricted area. Captures how much of a player's diet is at the rim.</td>
+</tr>
+<tr class="even">
+<td id="T_86449_row15_col0" class="data row15 col0">mid_fga_share</td>
+<td id="T_86449_row15_col1" class="data row15 col1">Shot profile</td>
+<td id="T_86449_row15_col2" class="data row15 col2">Share of attempts from mid-range. The shot modern offenses avoid, so it marks a distinct scoring style. Least correlated with the other shot-profile shares.</td>
+</tr>
+<tr class="odd">
+<td id="T_86449_row16_col0" class="data row16 col0">fg3a_rate</td>
+<td id="T_86449_row16_col1" class="data row16 col1">Shot profile</td>
+<td id="T_86449_row16_col2" class="data row16 col2">Three-point attempts per field-goal attempt. The main axis of modern shot selection. Kept over catch-and-shoot share (r = 0.87), which is a narrower slice of the same thing.</td>
+</tr>
+<tr class="even">
+<td id="T_86449_row17_col0" class="data row17 col0">ft_rate</td>
+<td id="T_86449_row17_col1" class="data row17 col1">Shot profile</td>
+<td id="T_86449_row17_col2" class="data row17 col2">Free-throw attempts per field-goal attempt. Measures drawing contact, a skill the shot-location shares miss. Low correlation with everything else.</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+</section>
+<section id="summary-and-interpretation" class="level1">
+<h1>Summary and interpretation</h1>
+<p><em>AI use: the text and analysis in this section were drafted with Claude.</em><sup><a href="../../index.html#ref-claude_code">8</a></sup></p>
+<ul>
+<li><strong>2,357 player-seasons</strong> (2020-21 to 2025-26, more than 400 minutes) go from about 500 raw columns to <strong>18 skill indicators</strong>: 3 for shot creation, 4 for shot profile, 3 for playmaking, 2 for rim attack and interior, 3 for defense, and 3 for activity. Every one is a rate or a share, so playing time no longer drives the values.</li>
+<li><strong>Missing data</strong> that matters was limited to Synergy play types and is filled with 0, which is what an empty cell means there. The final table has no missing values.</li>
+<li><strong>The indicator set is suitable for PCA.</strong> The indicators share plenty of correlation, and no pair correlates above 0.85. Points, PIE, ratings and shooting efficiency are kept as <code>out_</code> columns and stay out of the indicator set, so any link between skill profiles and MVP voting is not built in.</li>
+<li><strong>Outliers are kept.</strong> Extreme values are real, distinctive players.</li>
+<li><strong>All 69 MVP vote-getters matched.</strong> The only name that needed fixing was Jimmy Butler (2022-23), whom NBA.com lists as “Jimmy Butler III”. The normalized name key will catch similar suffix or accent differences if more seasons are added.</li>
+</ul>
+<p><strong>Limitations.</strong> Defense is the weakest area: every NBA.com defensive stat mixes skill with role and matchup. Spacing and gravity, screen quality and help defense aren’t measured at all. Rim attack has only two indicators after the redundancy cuts. Shot-creation and playmaking indicators are fairly correlated (about 0.75), which is real (stars do both) and worth watching in the component loadings.</p>
+<p><strong>Data links.</strong> Raw input: <code>data/raw-data/</code> (see <a href="../../technical-details/data-collection/main.html">Data Collection</a>; the folder is not on GitHub). Cleaned output: <code>data/processed-data/</code>. Like the raw folder it is meant to stay off GitHub, so both folders are shared on Google Drive instead: <strong><a href="https://drive.google.com/drive/folders/1xAuDtHY9tJH6tFKhRdj6kSWyaakhPMMg">project data (Google Drive)</a></strong>.</p>
+<p><strong>Outputs</strong> in <code>data/processed-data/</code>:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>File</th>
+<th>Rows</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>nba_skills_clean.csv</code></td>
+<td>one per player-season</td>
+<td>IDs, playing time, 18 indicators, 18 z-scores, 12 candidates, outcome columns</td>
+</tr>
+<tr class="even">
+<td><code>nba_skills_mvp.csv</code></td>
+<td>same</td>
+<td>the clean table plus MVP voting and the three targets</td>
+</tr>
+</tbody>
+</table>
+<p>The definition of each of the 30 candidate indicators and the reason it was kept or dropped are in the <a href="../../technical-details/data-cleaning/indicator-dictionary.html">indicator dictionary</a>.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

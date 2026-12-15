@@ -1,0 +1,2099 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Data Collection – How Many Superstars Are There in the NBA?</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../assets/gu-logo.png" rel="icon" type="image/png">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-158031087360bce0ff56dc785ce39e06.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+
+
+</head>
+
+<body class="nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">How Many Superstars Are There in the NBA?</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../report/report.html"> 
+<span class="menu-text">Report</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-technical-details" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Technical details</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-technical-details">    
+        <li>
+    <a class="dropdown-item" href="../../technical-details/data-collection/main.html">
+ <span class="dropdown-text">Data-collection</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../technical-details/data-cleaning/main.html">
+ <span class="dropdown-text">Data-cleaning</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../technical-details/eda/main.html">
+ <span class="dropdown-text">Exploratory Data Analysis</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../technical-details/unsupervised-learning/main.html">
+ <span class="dropdown-text">Unsupervised Learning</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../technical-details/supervised-learning/main.html">
+ <span class="dropdown-text">Supervised Learning</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../technical-details/progress-log.html">
+ <span class="dropdown-text">Progress Log</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../technical-details/llm-usage-log.html">
+ <span class="dropdown-text">LLM usage Log</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#introduction-and-motivation" id="toc-introduction-and-motivation" class="nav-link active" data-scroll-target="#introduction-and-motivation">Introduction and motivation</a></li>
+  <li><a href="#overview-of-methods" id="toc-overview-of-methods" class="nav-link" data-scroll-target="#overview-of-methods">Overview of methods</a>
+  <ul class="collapse">
+  <li><a href="#data-sources" id="toc-data-sources" class="nav-link" data-scroll-target="#data-sources">Data sources</a></li>
+  <li><a href="#api-collection-with-nba_api-pull_nba.py" id="toc-api-collection-with-nba_api-pull_nba.py" class="nav-link" data-scroll-target="#api-collection-with-nba_api-pull_nba.py">API collection with <code>nba_api</code> (<code>pull_nba.py</code>)</a></li>
+  <li><a href="#web-scraping-with-requests-and-beautifulsoup-pull_mvp.py" id="toc-web-scraping-with-requests-and-beautifulsoup-pull_mvp.py" class="nav-link" data-scroll-target="#web-scraping-with-requests-and-beautifulsoup-pull_mvp.py">Web scraping with <code>requests</code> and <code>BeautifulSoup</code> (<code>pull_mvp.py</code>)</a></li>
+  <li><a href="#tools-and-versions" id="toc-tools-and-versions" class="nav-link" data-scroll-target="#tools-and-versions">Tools and versions</a></li>
+  </ul></li>
+  <li><a href="#code" id="toc-code" class="nav-link" data-scroll-target="#code">Code</a>
+  <ul class="collapse">
+  <li><a href="#part-1-player-statistics-from-the-nba.com-api-pull_nba.py" id="toc-part-1-player-statistics-from-the-nba.com-api-pull_nba.py" class="nav-link" data-scroll-target="#part-1-player-statistics-from-the-nba.com-api-pull_nba.py">Part 1: player statistics from the NBA.com API (<code>pull_nba.py</code>)</a>
+  <ul class="collapse">
+  <li><a href="#settings" id="toc-settings" class="nav-link" data-scroll-target="#settings">Settings</a></li>
+  <li><a href="#a-robust-api-call" id="toc-a-robust-api-call" class="nav-link" data-scroll-target="#a-robust-api-call">A robust API call</a></li>
+  <li><a href="#helpers-that-make-one-row-per-player" id="toc-helpers-that-make-one-row-per-player" class="nav-link" data-scroll-target="#helpers-that-make-one-row-per-player">Helpers that make one row per player</a></li>
+  <li><a href="#pulling-one-season" id="toc-pulling-one-season" class="nav-link" data-scroll-target="#pulling-one-season">Pulling one season</a></li>
+  <li><a href="#running-the-script" id="toc-running-the-script" class="nav-link" data-scroll-target="#running-the-script">Running the script</a></li>
+  </ul></li>
+  <li><a href="#part-2-mvp-voting-from-basketball-reference-pull_mvp.py" id="toc-part-2-mvp-voting-from-basketball-reference-pull_mvp.py" class="nav-link" data-scroll-target="#part-2-mvp-voting-from-basketball-reference-pull_mvp.py">Part 2: MVP voting from Basketball-Reference (<code>pull_mvp.py</code>)</a>
+  <ul class="collapse">
+  <li><a href="#settings-1" id="toc-settings-1" class="nav-link" data-scroll-target="#settings-1">Settings</a></li>
+  <li><a href="#finding-and-parsing-the-voting-table" id="toc-finding-and-parsing-the-voting-table" class="nav-link" data-scroll-target="#finding-and-parsing-the-voting-table">Finding and parsing the voting table</a></li>
+  <li><a href="#downloading-all-seasons" id="toc-downloading-all-seasons" class="nav-link" data-scroll-target="#downloading-all-seasons">Downloading all seasons</a></li>
+  </ul></li>
+  <li><a href="#part-3-what-was-collected" id="toc-part-3-what-was-collected" class="nav-link" data-scroll-target="#part-3-what-was-collected">Part 3: what was collected</a>
+  <ul class="collapse">
+  <li><a href="#files-on-disk" id="toc-files-on-disk" class="nav-link" data-scroll-target="#files-on-disk">Files on disk</a></li>
+  <li><a href="#the-merged-player-table" id="toc-the-merged-player-table" class="nav-link" data-scroll-target="#the-merged-player-table">The merged player table</a></li>
+  <li><a href="#the-mvp-voting-table" id="toc-the-mvp-voting-table" class="nav-link" data-scroll-target="#the-mvp-voting-table">The MVP voting table</a></li>
+  <li><a href="#from-raw-data-to-the-three-targets" id="toc-from-raw-data-to-the-three-targets" class="nav-link" data-scroll-target="#from-raw-data-to-the-three-targets">From raw data to the three targets</a></li>
+  </ul></li>
+  </ul></li>
+  <li><a href="#summary-and-interpretation-of-results" id="toc-summary-and-interpretation-of-results" class="nav-link" data-scroll-target="#summary-and-interpretation-of-results">Summary and interpretation of results</a>
+  <ul class="collapse">
+  <li><a href="#what-was-collected" id="toc-what-was-collected" class="nav-link" data-scroll-target="#what-was-collected">What was collected</a></li>
+  <li><a href="#linking-to-the-data-and-the-code" id="toc-linking-to-the-data-and-the-code" class="nav-link" data-scroll-target="#linking-to-the-data-and-the-code">Linking to the data and the code</a></li>
+  <li><a href="#challenges" id="toc-challenges" class="nav-link" data-scroll-target="#challenges">Challenges</a></li>
+  <li><a href="#benchmarks" id="toc-benchmarks" class="nav-link" data-scroll-target="#benchmarks">Benchmarks</a></li>
+  <li><a href="#conclusion-and-next-steps" id="toc-conclusion-and-next-steps" class="nav-link" data-scroll-target="#conclusion-and-next-steps">Conclusion and next steps</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Data Collection</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="introduction-and-motivation" class="level1">
+<h1>Introduction and motivation</h1>
+<p><em>AI use: the text and analysis in this section were drafted with Claude.</em><sup><a href="../../index.html#ref-claude_code">8</a></sup></p>
+<p>The project asks <strong>how many superstars there are in the NBA</strong>. To answer it, I need two kinds of information for every player in recent seasons:</p>
+<ol type="1">
+<li><strong>How each player plays</strong>: how much of the offence runs through them, where they shoot, how they pass, defend, rebound and move. This is the input for the unsupervised step (skill profiles and clusters) and the feature set for the supervised step.</li>
+<li><strong>An outside judgement of who the best players are</strong>: here, the yearly <strong>MVP voting</strong>. Around 100 media voters rank five players each season, which gives a public, independent label of stardom that the skill profiles can be compared with.</li>
+</ol>
+<p>This page collects both, for the six regular seasons from <strong>2020-21 to 2025-26</strong>, and saves them untouched to <code>data/raw-data/</code>. Six seasons are enough to see several MVP races (and the same stars across years) while staying in the modern, three-point-heavy era in which player tracking data are available for every season.</p>
+<p><strong>Goals of this page</strong></p>
+<ul>
+<li>Pull a wide set of player statistics from the official NBA statistics site through an <strong>API</strong> (<code>nba_api</code>), covering box-score, advanced, shot-location, player-tracking, play-type and hustle data.</li>
+<li>Scrape the MVP voting tables from <strong>Basketball-Reference</strong>, because the NBA’s API does not publish award voting.</li>
+<li>Save the data as <strong>pristine raw files</strong>, so that every later step (cleaning, EDA, modelling) can be re-run from the same starting point.</li>
+<li>Make sure the data support the three modelling targets the project needs. All three come from the voting table and are built on the <em>Data Cleaning</em> page:
+<ul>
+<li><strong>Regression:</strong> <code>award_share</code>, the share of the maximum possible MVP points a player received (0 to 1, 0 for players without votes);</li>
+<li><strong>Binary classification:</strong> <code>got_votes</code>, whether a player appeared on at least one ballot;</li>
+<li><strong>Multiclass classification:</strong> <code>mvp_tier</code>, <code>top3</code> / <code>votes</code> / <code>none</code>.</li>
+</ul></li>
+</ul>
+<p>The data are <strong>tabular</strong> (one row per player per season), as the course recommends. Although there are six seasons, the analysis treats each player-season as one observation and does not model them as a time series.</p>
+</section>
+<section id="overview-of-methods" class="level1">
+<h1>Overview of methods</h1>
+<p><em>AI use: the text and analysis in this section were drafted with Claude.</em><sup><a href="../../index.html#ref-claude_code">8</a></sup></p>
+<section id="data-sources" class="level2">
+<h2 class="anchored" data-anchor-id="data-sources">Data sources</h2>
+<p><em>AI use: the text and analysis in this section were drafted with Claude.</em><sup><a href="../../index.html#ref-claude_code">8</a></sup></p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Source</th>
+<th>What it provides</th>
+<th>Access</th>
+<th>Documentation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>NBA.com stats</strong> (<a href="https://www.nba.com/stats">stats.nba.com</a>)</td>
+<td>Box-score totals and per-100-possession stats, advanced stats (usage, assist %, rebound %, PIE, ratings), scoring breakdowns, shot locations by zone, camera-based player tracking (drives, touches, passing, pull-ups, catch-and-shoot, speed, rim defence), Synergy play types, hustle stats and defended field-goal %</td>
+<td><strong>API</strong>, through the <a href="https://github.com/swar/nba_api"><code>nba_api</code></a> Python package</td>
+<td><a href="https://github.com/swar/nba_api/tree/master/docs/nba_api/stats/endpoints"><code>nba_api</code> endpoint docs</a></td>
+</tr>
+<tr class="even">
+<td><strong>Basketball-Reference</strong> (<a href="https://www.basketball-reference.com/">basketball-reference.com</a>)</td>
+<td>MVP voting per season: rank, first-place votes, points won, maximum points and award share</td>
+<td><strong>Web scraping</strong> with <code>requests</code> and <code>BeautifulSoup</code></td>
+<td>e.g.&nbsp;<a href="https://www.basketball-reference.com/awards/awards_2026.html">2025-26 awards page</a>, <a href="https://www.basketball-reference.com/robots.txt">robots.txt</a></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Why these sources.</strong> NBA.com is the league’s own statistics site and the only free source for player-tracking and Synergy play-type data, which describe <em>how</em> a player plays rather than only how much they score. <code>nba_api</code> is a widely used open-source client for its JSON endpoints: each endpoint class builds the request, sends the headers the site expects and returns the response as pandas DataFrames. Basketball-Reference is the standard public archive of award voting and the only convenient source for vote points and shares.</p>
+</section>
+<section id="api-collection-with-nba_api-pull_nba.py" class="level2">
+<h2 class="anchored" data-anchor-id="api-collection-with-nba_api-pull_nba.py">API collection with <code>nba_api</code> (<code>pull_nba.py</code>)</h2>
+<p><em>AI use: the text and analysis in this section were drafted with Claude.</em><sup><a href="../../index.html#ref-claude_code">8</a></sup></p>
+<p>For each season the script makes <strong>26 endpoint calls</strong>, all for the <strong>Regular Season</strong>:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Short name</th>
+<th>Endpoint</th>
+<th>Parameters</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>BaseTot</code>, <code>Base100</code></td>
+<td><code>LeagueDashPlayerStats</code> (Base)</td>
+<td>totals; per 100 possessions</td>
+</tr>
+<tr class="even">
+<td><code>Adv</code></td>
+<td><code>LeagueDashPlayerStats</code> (Advanced)</td>
+<td>totals</td>
+</tr>
+<tr class="odd">
+<td><code>Scoring</code></td>
+<td><code>LeagueDashPlayerStats</code> (Scoring)</td>
+<td>totals</td>
+</tr>
+<tr class="even">
+<td><code>Zones</code></td>
+<td><code>LeagueDashPlayerShotLocations</code></td>
+<td>by zone, totals</td>
+</tr>
+<tr class="odd">
+<td><code>PT_*</code> (8)</td>
+<td><code>LeagueDashPtStats</code></td>
+<td>Drives, Passing, Possessions, CatchShoot, PullUpShot, Defense, Rebounding, SpeedDistance; totals</td>
+</tr>
+<tr class="even">
+<td><code>Syn_*</code> (11)</td>
+<td><code>SynergyPlayTypes</code> (offensive)</td>
+<td>Isolation, Transition, P&amp;R ball handler, P&amp;R roll man, Post-up, Spot-up, Hand-off, Cut, Off-screen, Putbacks, Misc; totals</td>
+</tr>
+<tr class="odd">
+<td><code>Hustle</code></td>
+<td><code>LeagueHustleStatsPlayer</code></td>
+<td>totals</td>
+</tr>
+<tr class="even">
+<td><code>PtDef</code></td>
+<td><code>LeagueDashPtDefend</code></td>
+<td>overall, totals</td>
+</tr>
+</tbody>
+</table>
+<p>Totals are pulled rather than per-game values because rates are computed later as <em>count / possessions</em>, which needs counts.</p>
+<p>The main steps are:</p>
+<ol type="1">
+<li><strong>Define the sample from the totals.</strong> The <code>BaseTot</code> call comes first, and only players with <strong>more than 400 minutes</strong> in that season are kept, in every endpoint. Below about 400 minutes (roughly ten full games), per-possession rates are too noisy to describe a playing style. The same player set is used for every endpoint, so all files line up.</li>
+<li><strong>Polite, robust requests.</strong> Each call waits 1.5 seconds afterwards, and a failed call (timeout, connection error, bad JSON) is retried up to four times with exponential backoff (3, 6, 12 and 24 seconds). stats.nba.com throttles fast clients and blocks most cloud and data-centre IP addresses, so the script has to run on a home or university network.</li>
+<li><strong>Save the raw responses.</strong> Each endpoint’s DataFrame is saved unchanged (apart from the player filter) as <code>data/raw-data/nba_stats/&lt;season&gt;/&lt;short name&gt;.csv</code>.</li>
+<li><strong>Build one merged file per season.</strong> All endpoints are joined on <code>PLAYER_ID</code> into <code>data/raw-data/nba_skills_merged_&lt;season&gt;.csv</code>, with every column prefixed by its endpoint’s short name (e.g.&nbsp;<code>Adv_USG_PCT</code>, <code>PT_Drives_DRIVES</code>). Only the changes needed to get exactly one row per player are made:
+<ul>
+<li>the shot-location endpoint has a two-level header, flattened to names like <code>Restricted Area_FGA</code>;</li>
+<li>the defence endpoint calls the player id <code>CLOSE_DEF_PERSON_ID</code>, renamed to <code>PLAYER_ID</code>;</li>
+<li>Synergy returns one row per player <em>per team</em>, so the count columns (<code>GP</code>, <code>POSS</code>, <code>PTS</code>, <code>FGM</code>, <code>FGA</code>, <code>FGMX</code>) are summed for traded players, and the percentage columns, which cannot be summed, are left out of the merged file (they remain in the per-endpoint files);</li>
+<li>the defence endpoint sometimes splits a traded player into one row per listed position. These rows are combined: counts are summed, <code>D_FG_PCT</code> is recomputed from the sums, the expected FG% is weighted by attempts, and the difference is recomputed.</li>
+<li>A check stops the script if any endpoint still has more than one row per player, and an assertion checks that the merge did not change the number of players.</li>
+</ul></li>
+</ol>
+<p>No rates, shares or filters beyond the 400-minute cutoff are applied here. That happens on the <em>Data Cleaning</em> page, so the raw data stay as the source reports them.</p>
+</section>
+<section id="web-scraping-with-requests-and-beautifulsoup-pull_mvp.py" class="level2">
+<h2 class="anchored" data-anchor-id="web-scraping-with-requests-and-beautifulsoup-pull_mvp.py">Web scraping with <code>requests</code> and <code>BeautifulSoup</code> (<code>pull_mvp.py</code>)</h2>
+<p><em>AI use: the text and analysis in this section were drafted with Claude.</em><sup><a href="../../index.html#ref-claude_code">8</a></sup></p>
+<p>Basketball-Reference names each award page by the year the season ends (2025-26 is <code>awards_2026.html</code>). For each season the script:</p>
+<ol type="1">
+<li>downloads the page with <code>requests</code>, forcing UTF-8 so that names such as Jokić and Dončić are decoded correctly;</li>
+<li>finds the table with <code>id="mvp"</code> using <code>BeautifulSoup</code>. Basketball-Reference hides some tables inside HTML comments, so the script also searches the comments if the table is not found directly;</li>
+<li>reads every row, using each cell’s <code>data-stat</code> attribute as the column name (e.g.&nbsp;<code>points_won</code>, <code>award_share</code>) and keeping the site’s player id (e.g.&nbsp;<code>jokicni01</code>);</li>
+<li>converts numeric columns to numbers and adds a <code>SEASON</code> column.</li>
+</ol>
+<p>The robots.txt file allows the <code>/awards/</code> pages and asks for a crawl delay of at least 3 seconds. The script makes <strong>one request per season (six in total)</strong>, waits 5 seconds between them and identifies itself in the <code>User-Agent</code> header as a student project.</p>
+</section>
+<section id="tools-and-versions" class="level2">
+<h2 class="anchored" data-anchor-id="tools-and-versions">Tools and versions</h2>
+<p><em>AI use: the text and analysis in this section were drafted with Claude.</em><sup><a href="../../index.html#ref-claude_code">8</a></sup></p>
+<p>Python 3 with <code>nba_api</code>, <code>pandas</code>, <code>requests</code> and <code>beautifulsoup4</code>. Both scripts are run from the command line (they are shown in full below, but not executed when this page is built, so the site can be rendered without network access):</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install nba_api pandas requests beautifulsoup4</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> technical-details/data-collection/pull_nba.py            <span class="co"># all six seasons</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> technical-details/data-collection/pull_nba.py 2025-26    <span class="co"># or one season</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> technical-details/data-collection/pull_mvp.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+</section>
+<section id="code" class="level1">
+<h1>Code</h1>
+<p><em>AI use: the text and analysis in this section were drafted with Claude.</em><sup><a href="../../index.html#ref-claude_code">8</a></sup></p>
+<p>The two collection scripts live next to this page: <a href="pull_nba.py"><code>pull_nba.py</code></a> (API) and <a href="pull_mvp.py"><code>pull_mvp.py</code></a> (scraping). Their full code is reproduced below in order, split into steps with a short explanation of each. These cells are marked <code>eval: false</code>: they are shown but not re-run when the site is built, because they need network access and take one to two minutes per season. The cells in the last part of this section <em>are</em> run: they load the saved raw files and show their structure.</p>
+<section id="part-1-player-statistics-from-the-nba.com-api-pull_nba.py" class="level2">
+<h2 class="anchored" data-anchor-id="part-1-player-statistics-from-the-nba.com-api-pull_nba.py">Part 1: player statistics from the NBA.com API (<code>pull_nba.py</code>)</h2>
+<p><em>AI use: the text and analysis in this section were drafted with Claude.</em><sup><a href="../../index.html#ref-claude_code">8</a></sup></p>
+<section id="settings" class="level3">
+<h3 class="anchored" data-anchor-id="settings">Settings</h3>
+<p>The seasons, the minutes cutoff, the pause between calls and the lists of tracking measures and Synergy play types are set once at the top. All 11 offensive Synergy play types are pulled (not only the ones used later) so that the share of a player’s possessions in each play type can be computed against a complete total during cleaning.</p>
+<div id="0ed52374" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sys</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> time</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> nba_api.stats.endpoints <span class="im">import</span> (</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    leaguedashplayershotlocations,</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    leaguedashplayerstats,</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    leaguedashptdefend,</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    leaguedashptstats,</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    leaguehustlestatsplayer,</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    synergyplaytypes,</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>SEASONS <span class="op">=</span> [<span class="st">"2020-21"</span>, <span class="st">"2021-22"</span>, <span class="st">"2022-23"</span>, <span class="st">"2023-24"</span>, <span class="st">"2024-25"</span>, <span class="st">"2025-26"</span>]</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>SEASON_TYPE <span class="op">=</span> <span class="st">"Regular Season"</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>MIN_MINUTES <span class="op">=</span> <span class="dv">400</span>  <span class="co"># keep players with MORE than this many total minutes</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>PAUSE <span class="op">=</span> <span class="fl">1.5</span>        <span class="co"># seconds between calls, so stats.nba.com doesn't throttle us</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>TIMEOUT <span class="op">=</span> <span class="dv">60</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>PROJECT_ROOT <span class="op">=</span> Path(<span class="va">__file__</span>).resolve().parents[<span class="dv">2</span>]</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>RAW_DIR <span class="op">=</span> PROJECT_ROOT <span class="op">/</span> <span class="st">"data"</span> <span class="op">/</span> <span class="st">"raw-data"</span></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>PT_TYPES <span class="op">=</span> [<span class="st">"Drives"</span>, <span class="st">"Passing"</span>, <span class="st">"Possessions"</span>, <span class="st">"CatchShoot"</span>, <span class="st">"PullUpShot"</span>,</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>            <span class="st">"Defense"</span>, <span class="st">"Rebounding"</span>, <span class="st">"SpeedDistance"</span>]</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a><span class="co"># All 11 offensive Synergy play types, so play-type frequency can be computed</span></span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a><span class="co"># as POSS_playtype / sum(POSS over all offensive play types) during cleaning.</span></span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>SYNERGY_TYPES <span class="op">=</span> [<span class="st">"Isolation"</span>, <span class="st">"Transition"</span>, <span class="st">"PRBallHandler"</span>, <span class="st">"PRRollman"</span>,</span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>                 <span class="st">"Postup"</span>, <span class="st">"Spotup"</span>, <span class="st">"Handoff"</span>, <span class="st">"Cut"</span>, <span class="st">"OffScreen"</span>,</span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>                 <span class="st">"OffRebound"</span>, <span class="st">"Misc"</span>]</span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>SYNERGY_SUM_COLS <span class="op">=</span> [<span class="st">"GP"</span>, <span class="st">"POSS"</span>, <span class="st">"PTS"</span>, <span class="st">"FGM"</span>, <span class="st">"FGA"</span>, <span class="st">"FGMX"</span>]</span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a><span class="co"># Columns that describe the player, not a stat; kept once in the merged file.</span></span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>ID_COLS <span class="op">=</span> {<span class="st">"PLAYER_ID"</span>, <span class="st">"PLAYER_NAME"</span>, <span class="st">"NICKNAME"</span>, <span class="st">"TEAM_ID"</span>, <span class="st">"TEAM_ABBREVIATION"</span>,</span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>           <span class="st">"TEAM_NAME"</span>, <span class="st">"AGE"</span>, <span class="st">"SEASON_ID"</span>, <span class="st">"PLAYER_LAST_TEAM_ID"</span>,</span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>           <span class="st">"PLAYER_LAST_TEAM_ABBREVIATION"</span>, <span class="st">"PLAYER_POSITION"</span>, <span class="st">"CLOSE_DEF_PERSON_ID"</span>,</span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>           <span class="st">"PLAY_TYPE"</span>, <span class="st">"TYPE_GROUPING"</span>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="a-robust-api-call" class="level3">
+<h3 class="anchored" data-anchor-id="a-robust-api-call">A robust API call</h3>
+<p>Every request goes through <code>call()</code>. It passes the season type, waits <code>PAUSE</code> seconds after a successful call, and on any error (timeouts, connection resets, a JSON page that is really an error page) waits <code>PAUSE × 2^attempt</code> seconds and tries again, up to four times. Each <code>nba_api</code> endpoint returns a list of DataFrames; for all endpoints used here the first one is the player table.</p>
+<div id="e9280798" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> call(endpoint_cls, label, <span class="op">**</span>params):</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Call an nba_api endpoint with retries; return its first DataFrame."""</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> attempt <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, <span class="dv">5</span>):</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">try</span>:</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>            df <span class="op">=</span> endpoint_cls(<span class="op">**</span>params, season_type_all_star<span class="op">=</span>SEASON_TYPE,</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>                              timeout<span class="op">=</span>TIMEOUT).get_data_frames()[<span class="dv">0</span>]</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>            time.sleep(PAUSE)</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> df</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">except</span> <span class="pp">Exception</span> <span class="im">as</span> exc:  <span class="co"># network errors, timeouts, JSON decode errors</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>            wait <span class="op">=</span> PAUSE <span class="op">*</span> <span class="dv">2</span> <span class="op">**</span> attempt</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>            <span class="bu">print</span>(<span class="ss">f"    </span><span class="sc">{</span>label<span class="sc">}</span><span class="ss">: attempt </span><span class="sc">{</span>attempt<span class="sc">}</span><span class="ss"> failed (</span><span class="sc">{</span>exc<span class="sc">!r}</span><span class="ss">); retrying in </span><span class="sc">{</span>wait<span class="sc">:.0f}</span><span class="ss">s"</span>)</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>            time.sleep(wait)</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">raise</span> <span class="pp">RuntimeError</span>(<span class="ss">f"</span><span class="sc">{</span>label<span class="sc">}</span><span class="ss"> failed after 4 attempts"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="helpers-that-make-one-row-per-player" class="level3">
+<h3 class="anchored" data-anchor-id="helpers-that-make-one-row-per-player">Helpers that make one row per player</h3>
+<p>Two endpoints do not come back as one simple row per player. The shot-location endpoint has a two-level column header (zone, statistic), which is flattened. The defended-FG endpoint occasionally splits a traded player into one row per listed position, so those rows are combined, with the percentages recomputed from the summed counts rather than averaged.</p>
+<div id="b68a9b28" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> flatten_zone_columns(df):</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""('Restricted Area', 'FGA') -&gt; 'Restricted Area_FGA'; ('', 'PLAYER_ID') -&gt; 'PLAYER_ID'."""</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    df <span class="op">=</span> df.copy()</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    df.columns <span class="op">=</span> [b <span class="cf">if</span> <span class="kw">not</span> a <span class="cf">else</span> <span class="ss">f"</span><span class="sc">{</span>a<span class="sc">}</span><span class="ss">_</span><span class="sc">{</span>b<span class="sc">}</span><span class="ss">"</span> <span class="cf">for</span> a, b <span class="kw">in</span> df.columns]</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> df</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> combine_ptdef_rows(df):</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="co">    LeagueDashPtDefend sometimes splits a traded player into one row per listed</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="co">    position (e.g. Mikal Bridges 2022-23: 'F' with PHX, 'G-F' with BKN). Combine</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="co">    them into one row: counts are summed, D_FG_PCT is recomputed from the sums,</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a><span class="co">    NORMAL_FG_PCT is weighted by D_FGA, and PCT_PLUSMINUS = D_FG_PCT - NORMAL_FG_PCT.</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a><span class="co">    """</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>    dup <span class="op">=</span> df[<span class="st">"PLAYER_ID"</span>].duplicated(keep<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>    rows <span class="op">=</span> []</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> pid, g <span class="kw">in</span> df[dup].groupby(<span class="st">"PLAYER_ID"</span>):</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>        row <span class="op">=</span> g.iloc[<span class="dv">0</span>].copy()</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> c <span class="kw">in</span> [<span class="st">"GP"</span>, <span class="st">"G"</span>, <span class="st">"D_FGM"</span>, <span class="st">"D_FGA"</span>]:</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>            row[c] <span class="op">=</span> g[c].<span class="bu">sum</span>()</span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>        row[<span class="st">"D_FG_PCT"</span>] <span class="op">=</span> <span class="bu">round</span>(row[<span class="st">"D_FGM"</span>] <span class="op">/</span> row[<span class="st">"D_FGA"</span>], <span class="dv">3</span>)</span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>        row[<span class="st">"NORMAL_FG_PCT"</span>] <span class="op">=</span> <span class="bu">round</span>((g[<span class="st">"NORMAL_FG_PCT"</span>] <span class="op">*</span> g[<span class="st">"D_FGA"</span>]).<span class="bu">sum</span>() <span class="op">/</span> row[<span class="st">"D_FGA"</span>], <span class="dv">3</span>)</span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>        row[<span class="st">"PCT_PLUSMINUS"</span>] <span class="op">=</span> <span class="bu">round</span>(row[<span class="st">"D_FG_PCT"</span>] <span class="op">-</span> row[<span class="st">"NORMAL_FG_PCT"</span>], <span class="dv">3</span>)</span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>        row[<span class="st">"PLAYER_POSITION"</span>] <span class="op">=</span> <span class="st">"/"</span>.join(g[<span class="st">"PLAYER_POSITION"</span>].astype(<span class="bu">str</span>).unique())</span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>        rows.append(row)</span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f"    PtDef: combined </span><span class="sc">{</span><span class="bu">len</span>(g)<span class="sc">}</span><span class="ss"> rows for </span><span class="sc">{</span>row[<span class="st">'PLAYER_NAME'</span>]<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> pd.concat([df[<span class="op">~</span>dup], pd.DataFrame(rows)], ignore_index<span class="op">=</span><span class="va">True</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="pulling-one-season" class="level3">
+<h3 class="anchored" data-anchor-id="pulling-one-season">Pulling one season</h3>
+<p><code>pull_season()</code> first pulls season totals and fixes the set of players with more than 400 minutes. It then calls the other 25 endpoints, saves each one (filtered to those players) to <code>data/raw-data/nba_stats/&lt;season&gt;/</code>, and finally merges them into one wide table. Synergy rows are summed per player because traded players have one row per team; every other endpoint must already have one row per player, or the script stops. Each column gets its endpoint’s short name as a prefix so that, for example, the <code>GP</code> column of every endpoint stays distinguishable.</p>
+<div id="542ca1d4" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> pull_season(season):</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="ch">\n</span><span class="ss">=== </span><span class="sc">{</span>season<span class="sc">}</span><span class="ss"> ==="</span>)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    out_dir <span class="op">=</span> RAW_DIR <span class="op">/</span> <span class="st">"nba_stats"</span> <span class="op">/</span> season</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    out_dir.mkdir(parents<span class="op">=</span><span class="va">True</span>, exist_ok<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="co"># --- 1. Totals first: defines the &gt;400-minute player set -----------------</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"  BaseTot"</span>)</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    base_tot <span class="op">=</span> call(leaguedashplayerstats.LeagueDashPlayerStats, <span class="st">"BaseTot"</span>, season<span class="op">=</span>season,</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>                    measure_type_detailed_defense<span class="op">=</span><span class="st">"Base"</span>, per_mode_detailed<span class="op">=</span><span class="st">"Totals"</span>)</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    keep_ids <span class="op">=</span> <span class="bu">set</span>(base_tot.loc[base_tot[<span class="st">"MIN"</span>] <span class="op">&gt;</span> MIN_MINUTES, <span class="st">"PLAYER_ID"</span>])</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"    </span><span class="sc">{</span><span class="bu">len</span>(keep_ids)<span class="sc">}</span><span class="ss"> of </span><span class="sc">{</span><span class="bu">len</span>(base_tot)<span class="sc">}</span><span class="ss"> players have more than </span><span class="sc">{</span>MIN_MINUTES<span class="sc">}</span><span class="ss"> minutes"</span>)</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    frames <span class="op">=</span> {<span class="st">"BaseTot"</span>: base_tot}  <span class="co"># short name -&gt; raw DataFrame</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>    <span class="co"># --- 2. Other LeagueDashPlayerStats measure types ------------------------</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> short, measure, per_mode <span class="kw">in</span> [(<span class="st">"Base100"</span>, <span class="st">"Base"</span>, <span class="st">"Per100Possessions"</span>),</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>                                     (<span class="st">"Adv"</span>, <span class="st">"Advanced"</span>, <span class="st">"Totals"</span>),</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>                                     (<span class="st">"Scoring"</span>, <span class="st">"Scoring"</span>, <span class="st">"Totals"</span>)]:</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f"  </span><span class="sc">{</span>short<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>        frames[short] <span class="op">=</span> call(leaguedashplayerstats.LeagueDashPlayerStats, short, season<span class="op">=</span>season,</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>                             measure_type_detailed_defense<span class="op">=</span>measure, per_mode_detailed<span class="op">=</span>per_mode)</span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>    <span class="co"># --- 3. Shot zones -------------------------------------------------------</span></span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"  Zones"</span>)</span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>    frames[<span class="st">"Zones"</span>] <span class="op">=</span> flatten_zone_columns(call(</span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>        leaguedashplayershotlocations.LeagueDashPlayerShotLocations, <span class="st">"Zones"</span>, season<span class="op">=</span>season,</span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>        distance_range<span class="op">=</span><span class="st">"By Zone"</span>, per_mode_detailed<span class="op">=</span><span class="st">"Totals"</span>))</span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>    <span class="co"># --- 4. Player tracking --------------------------------------------------</span></span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> pt <span class="kw">in</span> PT_TYPES:</span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f"  PT_</span><span class="sc">{</span>pt<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a>        frames[<span class="ss">f"PT_</span><span class="sc">{</span>pt<span class="sc">}</span><span class="ss">"</span>] <span class="op">=</span> call(leaguedashptstats.LeagueDashPtStats, <span class="ss">f"PT_</span><span class="sc">{</span>pt<span class="sc">}</span><span class="ss">"</span>, season<span class="op">=</span>season,</span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a>                                  player_or_team<span class="op">=</span><span class="st">"Player"</span>, per_mode_simple<span class="op">=</span><span class="st">"Totals"</span>,</span>
+<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a>                                  pt_measure_type<span class="op">=</span>pt)</span>
+<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a>    <span class="co"># --- 5. Synergy offensive play types ------------------------------------</span></span>
+<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> play <span class="kw">in</span> SYNERGY_TYPES:</span>
+<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f"  Syn_</span><span class="sc">{</span>play<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb5-39"><a href="#cb5-39" aria-hidden="true" tabindex="-1"></a>        frames[<span class="ss">f"Syn_</span><span class="sc">{</span>play<span class="sc">}</span><span class="ss">"</span>] <span class="op">=</span> call(synergyplaytypes.SynergyPlayTypes, <span class="ss">f"Syn_</span><span class="sc">{</span>play<span class="sc">}</span><span class="ss">"</span>, season<span class="op">=</span>season,</span>
+<span id="cb5-40"><a href="#cb5-40" aria-hidden="true" tabindex="-1"></a>                                     player_or_team_abbreviation<span class="op">=</span><span class="st">"P"</span>,</span>
+<span id="cb5-41"><a href="#cb5-41" aria-hidden="true" tabindex="-1"></a>                                     type_grouping_nullable<span class="op">=</span><span class="st">"offensive"</span>,</span>
+<span id="cb5-42"><a href="#cb5-42" aria-hidden="true" tabindex="-1"></a>                                     play_type_nullable<span class="op">=</span>play, per_mode_simple<span class="op">=</span><span class="st">"Totals"</span>)</span>
+<span id="cb5-43"><a href="#cb5-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-44"><a href="#cb5-44" aria-hidden="true" tabindex="-1"></a>    <span class="co"># --- 6. Hustle and defended FG% -----------------------------------------</span></span>
+<span id="cb5-45"><a href="#cb5-45" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"  Hustle"</span>)</span>
+<span id="cb5-46"><a href="#cb5-46" aria-hidden="true" tabindex="-1"></a>    frames[<span class="st">"Hustle"</span>] <span class="op">=</span> call(leaguehustlestatsplayer.LeagueHustleStatsPlayer, <span class="st">"Hustle"</span>,</span>
+<span id="cb5-47"><a href="#cb5-47" aria-hidden="true" tabindex="-1"></a>                            season<span class="op">=</span>season, per_mode_time<span class="op">=</span><span class="st">"Totals"</span>)</span>
+<span id="cb5-48"><a href="#cb5-48" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"  PtDef"</span>)</span>
+<span id="cb5-49"><a href="#cb5-49" aria-hidden="true" tabindex="-1"></a>    frames[<span class="st">"PtDef"</span>] <span class="op">=</span> call(leaguedashptdefend.LeagueDashPtDefend, <span class="st">"PtDef"</span>, season<span class="op">=</span>season,</span>
+<span id="cb5-50"><a href="#cb5-50" aria-hidden="true" tabindex="-1"></a>                           defense_category<span class="op">=</span><span class="st">"Overall"</span>, per_mode_simple<span class="op">=</span><span class="st">"Totals"</span>)</span>
+<span id="cb5-51"><a href="#cb5-51" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-52"><a href="#cb5-52" aria-hidden="true" tabindex="-1"></a>    <span class="co"># --- Save per-endpoint raw CSVs (filtered to qualifying players) ---------</span></span>
+<span id="cb5-53"><a href="#cb5-53" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> short, df <span class="kw">in</span> frames.items():</span>
+<span id="cb5-54"><a href="#cb5-54" aria-hidden="true" tabindex="-1"></a>        id_col <span class="op">=</span> <span class="st">"CLOSE_DEF_PERSON_ID"</span> <span class="cf">if</span> short <span class="op">==</span> <span class="st">"PtDef"</span> <span class="cf">else</span> <span class="st">"PLAYER_ID"</span></span>
+<span id="cb5-55"><a href="#cb5-55" aria-hidden="true" tabindex="-1"></a>        filtered <span class="op">=</span> df[df[id_col].isin(keep_ids)]</span>
+<span id="cb5-56"><a href="#cb5-56" aria-hidden="true" tabindex="-1"></a>        filtered.to_csv(out_dir <span class="op">/</span> <span class="ss">f"</span><span class="sc">{</span>short<span class="sc">}</span><span class="ss">.csv"</span>, index<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb5-57"><a href="#cb5-57" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-58"><a href="#cb5-58" aria-hidden="true" tabindex="-1"></a>    <span class="co"># --- Build the merged one-row-per-player file ---------------------------</span></span>
+<span id="cb5-59"><a href="#cb5-59" aria-hidden="true" tabindex="-1"></a>    merged <span class="op">=</span> (base_tot[base_tot[<span class="st">"PLAYER_ID"</span>].isin(keep_ids)]</span>
+<span id="cb5-60"><a href="#cb5-60" aria-hidden="true" tabindex="-1"></a>              [[<span class="st">"PLAYER_ID"</span>, <span class="st">"PLAYER_NAME"</span>, <span class="st">"TEAM_ABBREVIATION"</span>, <span class="st">"AGE"</span>]]</span>
+<span id="cb5-61"><a href="#cb5-61" aria-hidden="true" tabindex="-1"></a>              .copy())</span>
+<span id="cb5-62"><a href="#cb5-62" aria-hidden="true" tabindex="-1"></a>    merged.insert(<span class="dv">0</span>, <span class="st">"SEASON"</span>, season)</span>
+<span id="cb5-63"><a href="#cb5-63" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-64"><a href="#cb5-64" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> short, df <span class="kw">in</span> frames.items():</span>
+<span id="cb5-65"><a href="#cb5-65" aria-hidden="true" tabindex="-1"></a>        df <span class="op">=</span> df.rename(columns<span class="op">=</span>{<span class="st">"CLOSE_DEF_PERSON_ID"</span>: <span class="st">"PLAYER_ID"</span>})</span>
+<span id="cb5-66"><a href="#cb5-66" aria-hidden="true" tabindex="-1"></a>        df <span class="op">=</span> df[df[<span class="st">"PLAYER_ID"</span>].isin(keep_ids)]</span>
+<span id="cb5-67"><a href="#cb5-67" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> short.startswith(<span class="st">"Syn_"</span>):</span>
+<span id="cb5-68"><a href="#cb5-68" aria-hidden="true" tabindex="-1"></a>            cols <span class="op">=</span> [c <span class="cf">for</span> c <span class="kw">in</span> SYNERGY_SUM_COLS <span class="cf">if</span> c <span class="kw">in</span> df.columns]</span>
+<span id="cb5-69"><a href="#cb5-69" aria-hidden="true" tabindex="-1"></a>            df <span class="op">=</span> df.groupby(<span class="st">"PLAYER_ID"</span>, as_index<span class="op">=</span><span class="va">False</span>)[cols].<span class="bu">sum</span>()</span>
+<span id="cb5-70"><a href="#cb5-70" aria-hidden="true" tabindex="-1"></a>        <span class="cf">else</span>:</span>
+<span id="cb5-71"><a href="#cb5-71" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> short <span class="op">==</span> <span class="st">"PtDef"</span> <span class="kw">and</span> df[<span class="st">"PLAYER_ID"</span>].duplicated().<span class="bu">any</span>():</span>
+<span id="cb5-72"><a href="#cb5-72" aria-hidden="true" tabindex="-1"></a>                df <span class="op">=</span> combine_ptdef_rows(df)</span>
+<span id="cb5-73"><a href="#cb5-73" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> df[<span class="st">"PLAYER_ID"</span>].duplicated().<span class="bu">any</span>():</span>
+<span id="cb5-74"><a href="#cb5-74" aria-hidden="true" tabindex="-1"></a>                <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="ss">f"</span><span class="sc">{</span>season<span class="sc">}</span><span class="ss"> </span><span class="sc">{</span>short<span class="sc">}</span><span class="ss">: more than one row per player"</span>)</span>
+<span id="cb5-75"><a href="#cb5-75" aria-hidden="true" tabindex="-1"></a>            df <span class="op">=</span> df[[<span class="st">"PLAYER_ID"</span>] <span class="op">+</span> [c <span class="cf">for</span> c <span class="kw">in</span> df.columns <span class="cf">if</span> c <span class="kw">not</span> <span class="kw">in</span> ID_COLS]]</span>
+<span id="cb5-76"><a href="#cb5-76" aria-hidden="true" tabindex="-1"></a>        df <span class="op">=</span> df.rename(columns<span class="op">=</span>{c: <span class="ss">f"</span><span class="sc">{</span>short<span class="sc">}</span><span class="ss">_</span><span class="sc">{</span>c<span class="sc">}</span><span class="ss">"</span> <span class="cf">for</span> c <span class="kw">in</span> df.columns <span class="cf">if</span> c <span class="op">!=</span> <span class="st">"PLAYER_ID"</span>})</span>
+<span id="cb5-77"><a href="#cb5-77" aria-hidden="true" tabindex="-1"></a>        merged <span class="op">=</span> merged.merge(df, on<span class="op">=</span><span class="st">"PLAYER_ID"</span>, how<span class="op">=</span><span class="st">"left"</span>)</span>
+<span id="cb5-78"><a href="#cb5-78" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-79"><a href="#cb5-79" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> <span class="bu">len</span>(merged) <span class="op">==</span> <span class="bu">len</span>(keep_ids), <span class="st">"merge changed the number of players"</span></span>
+<span id="cb5-80"><a href="#cb5-80" aria-hidden="true" tabindex="-1"></a>    merged_path <span class="op">=</span> RAW_DIR <span class="op">/</span> <span class="ss">f"nba_skills_merged_</span><span class="sc">{</span>season<span class="sc">}</span><span class="ss">.csv"</span></span>
+<span id="cb5-81"><a href="#cb5-81" aria-hidden="true" tabindex="-1"></a>    merged.to_csv(merged_path, index<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb5-82"><a href="#cb5-82" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"  saved </span><span class="sc">{</span><span class="bu">len</span>(frames)<span class="sc">}</span><span class="ss"> endpoint CSVs to </span><span class="sc">{</span>out_dir<span class="sc">.</span>relative_to(PROJECT_ROOT)<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb5-83"><a href="#cb5-83" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"  saved </span><span class="sc">{</span>merged_path<span class="sc">.</span>relative_to(PROJECT_ROOT)<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span>merged<span class="sc">.</span>shape[<span class="dv">0</span>]<span class="sc">}</span><span class="ss"> players x </span><span class="sc">{</span>merged<span class="sc">.</span>shape[<span class="dv">1</span>]<span class="sc">}</span><span class="ss"> columns"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="running-the-script" class="level3">
+<h3 class="anchored" data-anchor-id="running-the-script">Running the script</h3>
+<p>From the command line the script pulls all six seasons, or only the seasons given as arguments (useful for re-pulling the current season as it progresses).</p>
+<div id="8c183d73" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="va">__name__</span> <span class="op">==</span> <span class="st">"__main__"</span>:</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    seasons <span class="op">=</span> sys.argv[<span class="dv">1</span>:] <span class="kw">or</span> SEASONS</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> s <span class="kw">in</span> seasons:</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>        pull_season(s)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+</section>
+<section id="part-2-mvp-voting-from-basketball-reference-pull_mvp.py" class="level2">
+<h2 class="anchored" data-anchor-id="part-2-mvp-voting-from-basketball-reference-pull_mvp.py">Part 2: MVP voting from Basketball-Reference (<code>pull_mvp.py</code>)</h2>
+<p><em>AI use: the text and analysis in this section were drafted with Claude.</em><sup><a href="../../index.html#ref-claude_code">8</a></sup></p>
+<section id="settings-1" class="level3">
+<h3 class="anchored" data-anchor-id="settings-1">Settings</h3>
+<p>The six seasons, a 5-second pause (more than the 3 seconds that the site’s robots.txt asks for) and a <code>User-Agent</code> that identifies the request as a student project.</p>
+<div id="3e29bb90" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> time</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> io <span class="im">import</span> StringIO</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> requests</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> bs4 <span class="im">import</span> BeautifulSoup, Comment</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>SEASONS <span class="op">=</span> [<span class="st">"2020-21"</span>, <span class="st">"2021-22"</span>, <span class="st">"2022-23"</span>, <span class="st">"2023-24"</span>, <span class="st">"2024-25"</span>, <span class="st">"2025-26"</span>]</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>PAUSE <span class="op">=</span> <span class="dv">5</span>  <span class="co"># seconds between requests (robots.txt asks for at least 3)</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>HEADERS <span class="op">=</span> {<span class="st">"User-Agent"</span>: <span class="st">"Mozilla/5.0 (DSAN 5000 student project; one request per season)"</span>}</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>PROJECT_ROOT <span class="op">=</span> Path(<span class="va">__file__</span>).resolve().parents[<span class="dv">2</span>]</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>OUT_PATH <span class="op">=</span> PROJECT_ROOT <span class="op">/</span> <span class="st">"data"</span> <span class="op">/</span> <span class="st">"raw-data"</span> <span class="op">/</span> <span class="st">"mvp_voting_2020-21_to_2025-26.csv"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="finding-and-parsing-the-voting-table" class="level3">
+<h3 class="anchored" data-anchor-id="finding-and-parsing-the-voting-table">Finding and parsing the voting table</h3>
+<p>Award pages are named by the year a season ends. The MVP table has <code>id="mvp"</code>; Basketball-Reference sometimes ships tables inside HTML comments (they are rendered by JavaScript), so <code>find_mvp_table()</code> also searches the comments. <code>parse_mvp_table()</code> uses each cell’s <code>data-stat</code> attribute as the column name, which gives stable names (<code>points_won</code>, <code>award_share</code>, …) instead of the page’s two-level visible headers, skips the repeated header rows, keeps the site’s player id, and converts numeric columns.</p>
+<div id="de1047a3" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> award_year(season):</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""'2025-26' -&gt; 2026 (Basketball-Reference names award pages by the end year)."""</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">int</span>(season[:<span class="dv">4</span>]) <span class="op">+</span> <span class="dv">1</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> find_mvp_table(html):</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Return the &lt;table id="mvp"&gt; element, also checking inside HTML comments."""</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>    soup <span class="op">=</span> BeautifulSoup(html, <span class="st">"html.parser"</span>)</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>    table <span class="op">=</span> soup.find(<span class="st">"table"</span>, <span class="bu">id</span><span class="op">=</span><span class="st">"mvp"</span>)</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> table <span class="kw">is</span> <span class="va">None</span>:</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> c <span class="kw">in</span> soup.find_all(string<span class="op">=</span><span class="kw">lambda</span> s: <span class="bu">isinstance</span>(s, Comment)):</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> <span class="st">'id="mvp"'</span> <span class="kw">in</span> c:</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>                table <span class="op">=</span> BeautifulSoup(c, <span class="st">"html.parser"</span>).find(<span class="st">"table"</span>, <span class="bu">id</span><span class="op">=</span><span class="st">"mvp"</span>)</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>                <span class="cf">break</span></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> table <span class="kw">is</span> <span class="va">None</span>:</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">"no MVP table on the page"</span>)</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> table</span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> parse_mvp_table(table):</span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Turn the MVP table into a DataFrame, using each cell's data-stat as the column name."""</span></span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>    rows <span class="op">=</span> []</span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> tr <span class="kw">in</span> table.find(<span class="st">"tbody"</span>).find_all(<span class="st">"tr"</span>):</span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="st">"thead"</span> <span class="kw">in</span> (tr.get(<span class="st">"class"</span>) <span class="kw">or</span> []):</span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a>            <span class="cf">continue</span>  <span class="co"># repeated header rows</span></span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a>        row <span class="op">=</span> {}</span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> cell <span class="kw">in</span> tr.find_all([<span class="st">"th"</span>, <span class="st">"td"</span>]):</span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a>            stat <span class="op">=</span> cell.get(<span class="st">"data-stat"</span>)</span>
+<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a>            row[stat] <span class="op">=</span> cell.get_text(strip<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> stat <span class="op">==</span> <span class="st">"player"</span>:</span>
+<span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1"></a>                link <span class="op">=</span> cell.find(<span class="st">"a"</span>)</span>
+<span id="cb8-32"><a href="#cb8-32" aria-hidden="true" tabindex="-1"></a>                <span class="co"># Basketball-Reference player id, e.g. "jokicni01"</span></span>
+<span id="cb8-33"><a href="#cb8-33" aria-hidden="true" tabindex="-1"></a>                row[<span class="st">"player_id_bref"</span>] <span class="op">=</span> cell.get(<span class="st">"data-append-csv"</span>) <span class="kw">or</span> (</span>
+<span id="cb8-34"><a href="#cb8-34" aria-hidden="true" tabindex="-1"></a>                    link[<span class="st">"href"</span>].rsplit(<span class="st">"/"</span>, <span class="dv">1</span>)[<span class="op">-</span><span class="dv">1</span>].replace(<span class="st">".html"</span>, <span class="st">""</span>) <span class="cf">if</span> link <span class="cf">else</span> <span class="va">None</span>)</span>
+<span id="cb8-35"><a href="#cb8-35" aria-hidden="true" tabindex="-1"></a>        rows.append(row)</span>
+<span id="cb8-36"><a href="#cb8-36" aria-hidden="true" tabindex="-1"></a>    df <span class="op">=</span> pd.DataFrame(rows)</span>
+<span id="cb8-37"><a href="#cb8-37" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> col <span class="kw">in</span> df.columns:</span>
+<span id="cb8-38"><a href="#cb8-38" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> col <span class="kw">in</span> (<span class="st">"player"</span>, <span class="st">"player_id_bref"</span>, <span class="st">"team_id"</span>, <span class="st">"rank"</span>):</span>
+<span id="cb8-39"><a href="#cb8-39" aria-hidden="true" tabindex="-1"></a>            <span class="cf">continue</span></span>
+<span id="cb8-40"><a href="#cb8-40" aria-hidden="true" tabindex="-1"></a>        <span class="cf">try</span>:</span>
+<span id="cb8-41"><a href="#cb8-41" aria-hidden="true" tabindex="-1"></a>            df[col] <span class="op">=</span> pd.to_numeric(df[col].replace(<span class="st">""</span>, <span class="va">None</span>))</span>
+<span id="cb8-42"><a href="#cb8-42" aria-hidden="true" tabindex="-1"></a>        <span class="cf">except</span> (<span class="pp">ValueError</span>, <span class="pp">TypeError</span>):</span>
+<span id="cb8-43"><a href="#cb8-43" aria-hidden="true" tabindex="-1"></a>            <span class="cf">pass</span>  <span class="co"># leave non-numeric columns as text</span></span>
+<span id="cb8-44"><a href="#cb8-44" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> df</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="downloading-all-seasons" class="level3">
+<h3 class="anchored" data-anchor-id="downloading-all-seasons">Downloading all seasons</h3>
+<p>One request per season. The page is decoded as UTF-8 explicitly, because <code>requests</code> otherwise guesses Latin-1 from the headers and accented names come out garbled.</p>
+<div id="e93b4873" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> main():</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    frames <span class="op">=</span> []</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i, season <span class="kw">in</span> <span class="bu">enumerate</span>(SEASONS):</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>        url <span class="op">=</span> <span class="ss">f"https://www.basketball-reference.com/awards/awards_</span><span class="sc">{</span>award_year(season)<span class="sc">}</span><span class="ss">.html"</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>season<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span>url<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>        resp <span class="op">=</span> requests.get(url, headers<span class="op">=</span>HEADERS, timeout<span class="op">=</span><span class="dv">30</span>)</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>        resp.raise_for_status()</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>        resp.encoding <span class="op">=</span> <span class="st">"utf-8"</span>  <span class="co"># the page is UTF-8; requests guesses Latin-1 otherwise</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>        df <span class="op">=</span> parse_mvp_table(find_mvp_table(resp.text))</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>        df.insert(<span class="dv">0</span>, <span class="st">"SEASON"</span>, season)</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f"  </span><span class="sc">{</span><span class="bu">len</span>(df)<span class="sc">}</span><span class="ss"> players received votes"</span>)</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>        frames.append(df)</span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> i <span class="op">&lt;</span> <span class="bu">len</span>(SEASONS) <span class="op">-</span> <span class="dv">1</span>:</span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>            time.sleep(PAUSE)</span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>    out <span class="op">=</span> pd.concat(frames, ignore_index<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>    out.to_csv(OUT_PATH, index<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"saved </span><span class="sc">{</span>OUT_PATH<span class="sc">.</span>relative_to(PROJECT_ROOT)<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span>out<span class="sc">.</span>shape[<span class="dv">0</span>]<span class="sc">}</span><span class="ss"> rows x </span><span class="sc">{</span>out<span class="sc">.</span>shape[<span class="dv">1</span>]<span class="sc">}</span><span class="ss"> columns"</span>)</span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="va">__name__</span> <span class="op">==</span> <span class="st">"__main__"</span>:</span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a>    main()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+</section>
+<section id="part-3-what-was-collected" class="level2">
+<h2 class="anchored" data-anchor-id="part-3-what-was-collected">Part 3: what was collected</h2>
+<p><em>AI use: the text and analysis in this section were drafted with Claude.</em><sup><a href="../../index.html#ref-claude_code">8</a></sup></p>
+<p>The cells below run when the page is built. They read the saved files in <code>data/raw-data/</code> and describe them, without changing anything.</p>
+<section id="files-on-disk" class="level3">
+<h3 class="anchored" data-anchor-id="files-on-disk">Files on disk</h3>
+<div id="e395ac8a" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-13T01:04:17.790355Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-13T01:04:17.790059Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-13T01:04:19.067066Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-13T01:04:19.066206Z&quot;}}" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>plt.rcParams.update({<span class="st">"figure.dpi"</span>: <span class="dv">110</span>, <span class="st">"axes.spines.top"</span>: <span class="va">False</span>, <span class="st">"axes.spines.right"</span>: <span class="va">False</span>,</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"axes.edgecolor"</span>: <span class="st">"#666666"</span>, <span class="st">"axes.labelcolor"</span>: <span class="st">"#191919"</span>,</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"xtick.color"</span>: <span class="st">"#666666"</span>, <span class="st">"ytick.color"</span>: <span class="st">"#666666"</span>})</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>BLUE, ORANGE <span class="op">=</span> <span class="st">"#257de0"</span>, <span class="st">"#f47230"</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>RAW <span class="op">=</span> Path(<span class="st">"../../data/raw-data"</span>)</span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>SEASONS <span class="op">=</span> [<span class="st">"2020-21"</span>, <span class="st">"2021-22"</span>, <span class="st">"2022-23"</span>, <span class="st">"2023-24"</span>, <span class="st">"2024-25"</span>, <span class="st">"2025-26"</span>]</span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>endpoint_files <span class="op">=</span> <span class="bu">sorted</span>(RAW.glob(<span class="st">"nba_stats/*/*.csv"</span>))</span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>merged_files <span class="op">=</span> <span class="bu">sorted</span>(RAW.glob(<span class="st">"nba_skills_merged_*.csv"</span>))</span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>mvp_file <span class="op">=</span> RAW <span class="op">/</span> <span class="st">"mvp_voting_2020-21_to_2025-26.csv"</span></span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>all_files <span class="op">=</span> endpoint_files <span class="op">+</span> merged_files <span class="op">+</span> [mvp_file]</span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"per-endpoint files: </span><span class="sc">{</span><span class="bu">len</span>(endpoint_files)<span class="sc">}</span><span class="ss"> (</span><span class="sc">{</span><span class="bu">len</span>(endpoint_files) <span class="op">//</span> <span class="bu">len</span>(SEASONS)<span class="sc">}</span><span class="ss"> per season)"</span>)</span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"merged season files: </span><span class="sc">{</span><span class="bu">len</span>(merged_files)<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"MVP voting file: </span><span class="sc">{</span>mvp_file<span class="sc">.</span>name<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"total size on disk: </span><span class="sc">{</span><span class="bu">sum</span>(f.stat().st_size <span class="cf">for</span> f <span class="kw">in</span> all_files) <span class="op">/</span> <span class="fl">1e6</span><span class="sc">:.1f}</span><span class="ss"> MB"</span>)</span>
+<span id="cb10-23"><a href="#cb10-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-24"><a href="#cb10-24" aria-hidden="true" tabindex="-1"></a><span class="co"># rows and columns of every per-endpoint file, one column per season</span></span>
+<span id="cb10-25"><a href="#cb10-25" aria-hidden="true" tabindex="-1"></a>rows <span class="op">=</span> {s: {f.stem: <span class="bu">len</span>(pd.read_csv(f)) <span class="cf">for</span> f <span class="kw">in</span> <span class="bu">sorted</span>((RAW <span class="op">/</span> <span class="st">"nba_stats"</span> <span class="op">/</span> s).glob(<span class="st">"*.csv"</span>))} <span class="cf">for</span> s <span class="kw">in</span> SEASONS}</span>
+<span id="cb10-26"><a href="#cb10-26" aria-hidden="true" tabindex="-1"></a>inventory <span class="op">=</span> pd.DataFrame(rows)</span>
+<span id="cb10-27"><a href="#cb10-27" aria-hidden="true" tabindex="-1"></a>inventory.insert(<span class="dv">0</span>, <span class="st">"columns"</span>, [pd.read_csv(RAW <span class="op">/</span> <span class="st">"nba_stats"</span> <span class="op">/</span> <span class="st">"2025-26"</span> <span class="op">/</span> <span class="ss">f"</span><span class="sc">{</span>e<span class="sc">}</span><span class="ss">.csv"</span>, nrows<span class="op">=</span><span class="dv">0</span>).shape[<span class="dv">1</span>]</span>
+<span id="cb10-28"><a href="#cb10-28" aria-hidden="true" tabindex="-1"></a>                                <span class="cf">for</span> e <span class="kw">in</span> inventory.index])</span>
+<span id="cb10-29"><a href="#cb10-29" aria-hidden="true" tabindex="-1"></a>inventory.index.name <span class="op">=</span> <span class="st">"endpoint file (rows per season)"</span></span>
+<span id="cb10-30"><a href="#cb10-30" aria-hidden="true" tabindex="-1"></a>inventory</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>per-endpoint files: 156 (26 per season)
+merged season files: 6
+MVP voting file: mvp_voting_2020-21_to_2025-26.csv
+total size on disk: 13.8 MB</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="1">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">columns</th>
+<th data-quarto-table-cell-role="th">2020-21</th>
+<th data-quarto-table-cell-role="th">2021-22</th>
+<th data-quarto-table-cell-role="th">2022-23</th>
+<th data-quarto-table-cell-role="th">2023-24</th>
+<th data-quarto-table-cell-role="th">2024-25</th>
+<th data-quarto-table-cell-role="th">2025-26</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">endpoint file (rows per season)</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Adv</th>
+<td>79</td>
+<td>378</td>
+<td>396</td>
+<td>388</td>
+<td>385</td>
+<td>401</td>
+<td>409</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Base100</th>
+<td>69</td>
+<td>378</td>
+<td>396</td>
+<td>388</td>
+<td>385</td>
+<td>401</td>
+<td>409</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">BaseTot</th>
+<td>69</td>
+<td>378</td>
+<td>396</td>
+<td>388</td>
+<td>385</td>
+<td>401</td>
+<td>409</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Hustle</th>
+<td>28</td>
+<td>378</td>
+<td>396</td>
+<td>388</td>
+<td>385</td>
+<td>401</td>
+<td>409</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">PT_CatchShoot</th>
+<td>16</td>
+<td>378</td>
+<td>396</td>
+<td>388</td>
+<td>385</td>
+<td>401</td>
+<td>409</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">PT_Defense</th>
+<td>14</td>
+<td>378</td>
+<td>396</td>
+<td>388</td>
+<td>385</td>
+<td>401</td>
+<td>409</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">PT_Drives</th>
+<td>25</td>
+<td>378</td>
+<td>396</td>
+<td>388</td>
+<td>385</td>
+<td>401</td>
+<td>409</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">PT_Passing</th>
+<td>18</td>
+<td>378</td>
+<td>396</td>
+<td>388</td>
+<td>385</td>
+<td>401</td>
+<td>409</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">PT_Possessions</th>
+<td>21</td>
+<td>378</td>
+<td>396</td>
+<td>388</td>
+<td>385</td>
+<td>401</td>
+<td>409</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">PT_PullUpShot</th>
+<td>16</td>
+<td>378</td>
+<td>396</td>
+<td>388</td>
+<td>385</td>
+<td>401</td>
+<td>409</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">PT_Rebounding</th>
+<td>35</td>
+<td>378</td>
+<td>396</td>
+<td>388</td>
+<td>385</td>
+<td>401</td>
+<td>409</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">PT_SpeedDistance</th>
+<td>15</td>
+<td>378</td>
+<td>396</td>
+<td>388</td>
+<td>385</td>
+<td>401</td>
+<td>409</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">PtDef</th>
+<td>14</td>
+<td>378</td>
+<td>396</td>
+<td>389</td>
+<td>385</td>
+<td>401</td>
+<td>409</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Scoring</th>
+<td>53</td>
+<td>378</td>
+<td>396</td>
+<td>388</td>
+<td>385</td>
+<td>401</td>
+<td>409</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Syn_Cut</th>
+<td>24</td>
+<td>313</td>
+<td>351</td>
+<td>339</td>
+<td>281</td>
+<td>325</td>
+<td>326</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Syn_Handoff</th>
+<td>24</td>
+<td>265</td>
+<td>277</td>
+<td>274</td>
+<td>274</td>
+<td>272</td>
+<td>269</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Syn_Isolation</th>
+<td>24</td>
+<td>241</td>
+<td>245</td>
+<td>247</td>
+<td>241</td>
+<td>276</td>
+<td>276</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Syn_Misc</th>
+<td>24</td>
+<td>354</td>
+<td>386</td>
+<td>381</td>
+<td>318</td>
+<td>367</td>
+<td>368</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Syn_OffRebound</th>
+<td>24</td>
+<td>266</td>
+<td>311</td>
+<td>320</td>
+<td>280</td>
+<td>308</td>
+<td>294</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Syn_OffScreen</th>
+<td>24</td>
+<td>203</td>
+<td>213</td>
+<td>222</td>
+<td>199</td>
+<td>220</td>
+<td>209</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Syn_PRBallHandler</th>
+<td>24</td>
+<td>279</td>
+<td>298</td>
+<td>295</td>
+<td>293</td>
+<td>320</td>
+<td>324</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Syn_PRRollman</th>
+<td>24</td>
+<td>211</td>
+<td>228</td>
+<td>254</td>
+<td>244</td>
+<td>271</td>
+<td>263</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Syn_Postup</th>
+<td>24</td>
+<td>151</td>
+<td>159</td>
+<td>162</td>
+<td>151</td>
+<td>142</td>
+<td>148</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Syn_Spotup</th>
+<td>24</td>
+<td>408</td>
+<td>420</td>
+<td>411</td>
+<td>336</td>
+<td>369</td>
+<td>373</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Syn_Transition</th>
+<td>24</td>
+<td>411</td>
+<td>431</td>
+<td>422</td>
+<td>334</td>
+<td>379</td>
+<td>388</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Zones</th>
+<td>30</td>
+<td>378</td>
+<td>396</td>
+<td>388</td>
+<td>385</td>
+<td>401</td>
+<td>409</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p><strong>What the output shows.</strong> The number of raw files and their total size, and, for each endpoint file, its number of columns and its number of rows in each season.</p>
+<p><strong>Reading it.</strong> Each season has 26 endpoint files. The box-score, advanced, shot-zone, tracking and hustle files have exactly one row per qualifying player (378 to 409 per season). The Synergy files behave differently in two ways. A player who ran too few possessions of a play type has no row for it, so most Synergy files have far fewer rows than there are players: post-ups are the sparsest (about 140 to 160 rows per season), followed by off-screen plays (about 200). And Synergy lists a traded player once <em>per team</em>, so the most common play types (spot-ups, transition) can have more rows than players, e.g.&nbsp;411 transition rows for 378 players in 2020-21. The defended-FG file has one extra row in 2022-23 (389 for 388 players), a traded player listed under two positions. The merge handles all of these cases, so the merged file has exactly one row per player.</p>
+</section>
+<section id="the-merged-player-table" class="level3">
+<h3 class="anchored" data-anchor-id="the-merged-player-table">The merged player table</h3>
+<div id="a77f974d" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-13T01:04:19.069051Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-13T01:04:19.068892Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-13T01:04:19.233071Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-13T01:04:19.232252Z&quot;}}" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>merged <span class="op">=</span> pd.concat([pd.read_csv(f) <span class="cf">for</span> f <span class="kw">in</span> merged_files], ignore_index<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>merged<span class="sc">.</span>shape[<span class="dv">0</span>]<span class="sc">:,}</span><span class="ss"> player-seasons x </span><span class="sc">{</span>merged<span class="sc">.</span>shape[<span class="dv">1</span>]<span class="sc">}</span><span class="ss"> columns"</span>)</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>summary <span class="op">=</span> merged.groupby(<span class="st">"SEASON"</span>).agg(players<span class="op">=</span>(<span class="st">"PLAYER_ID"</span>, <span class="st">"size"</span>),</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>                                         min_minutes<span class="op">=</span>(<span class="st">"BaseTot_MIN"</span>, <span class="st">"min"</span>),</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>                                         median_minutes<span class="op">=</span>(<span class="st">"BaseTot_MIN"</span>, <span class="st">"median"</span>),</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>                                         max_minutes<span class="op">=</span>(<span class="st">"BaseTot_MIN"</span>, <span class="st">"max"</span>))</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>summary.<span class="bu">round</span>(<span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>2,357 player-seasons x 500 columns</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="2">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">players</th>
+<th data-quarto-table-cell-role="th">min_minutes</th>
+<th data-quarto-table-cell-role="th">median_minutes</th>
+<th data-quarto-table-cell-role="th">max_minutes</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">SEASON</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2020-21</th>
+<td>378</td>
+<td>415.2</td>
+<td>1265.4</td>
+<td>2666.7</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">2021-22</th>
+<td>396</td>
+<td>405.8</td>
+<td>1399.9</td>
+<td>2854.4</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2022-23</th>
+<td>388</td>
+<td>400.2</td>
+<td>1455.1</td>
+<td>2963.2</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">2023-24</th>
+<td>385</td>
+<td>403.0</td>
+<td>1462.5</td>
+<td>2988.6</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2024-25</th>
+<td>401</td>
+<td>400.1</td>
+<td>1367.4</td>
+<td>3036.1</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">2025-26</th>
+<td>409</td>
+<td>401.5</td>
+<td>1344.3</td>
+<td>2953.2</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div id="5d3fb387" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-13T01:04:19.234864Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-13T01:04:19.234715Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-13T01:04:19.361722Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-13T01:04:19.360845Z&quot;}}" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co"># How many columns each endpoint contributes to the merged table</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> endpoint(col):</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>    parts <span class="op">=</span> col.split(<span class="st">"_"</span>)</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> parts[<span class="dv">0</span>] <span class="kw">in</span> (<span class="st">"PT"</span>, <span class="st">"Syn"</span>):</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> parts[<span class="dv">0</span>] <span class="op">+</span> <span class="st">"_*"</span> <span class="cf">if</span> parts[<span class="dv">0</span>] <span class="op">==</span> <span class="st">"Syn"</span> <span class="cf">else</span> <span class="st">"PT_*"</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> parts[<span class="dv">0</span>] <span class="cf">if</span> parts[<span class="dv">0</span>] <span class="kw">in</span> (<span class="st">"BaseTot"</span>, <span class="st">"Base100"</span>, <span class="st">"Adv"</span>, <span class="st">"Scoring"</span>, <span class="st">"Zones"</span>, <span class="st">"Hustle"</span>, <span class="st">"PtDef"</span>) <span class="cf">else</span> <span class="st">"identifiers"</span></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>ncols <span class="op">=</span> merged.columns.to_series().<span class="bu">map</span>(endpoint).value_counts()</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">7</span>, <span class="fl">3.2</span>))</span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>ax.barh(ncols.index[::<span class="op">-</span><span class="dv">1</span>], ncols.values[::<span class="op">-</span><span class="dv">1</span>], color<span class="op">=</span>BLUE)</span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> y, v <span class="kw">in</span> <span class="bu">enumerate</span>(ncols.values[::<span class="op">-</span><span class="dv">1</span>]):</span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>    ax.text(v <span class="op">+</span> <span class="dv">1</span>, y, <span class="bu">str</span>(v), va<span class="op">=</span><span class="st">"center"</span>, fontsize<span class="op">=</span><span class="dv">8</span>, color<span class="op">=</span><span class="st">"#444444"</span>)</span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">"columns in the merged table"</span>)</span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="st">"Where the 500 raw columns come from"</span>, loc<span class="op">=</span><span class="st">"left"</span>, fontsize<span class="op">=</span><span class="dv">11</span>)</span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a>ax.grid(axis<span class="op">=</span><span class="st">"x"</span>, color<span class="op">=</span><span class="st">"#e5e5e5"</span>)<span class="op">;</span> ax.set_axisbelow(<span class="va">True</span>)</span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()<span class="op">;</span> plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="main_files/figure-html/cell-12-output-1.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>What the output shows.</strong> The number of qualifying players per season with their minutes, and how many columns each group of endpoints contributes (<code>PT_*</code> is the eight tracking endpoints, <code>Syn_*</code> the eleven Synergy play types).</p>
+<p><strong>Reading it.</strong> The pull gives <strong>2,357 player-seasons</strong> with <strong>500 columns</strong>, 378 to 409 players per season. Every season’s minimum is just above the 400-minute cutoff, which confirms the filter was applied, and the maximum is around 2,800 to 3,000 minutes, a full season for a heavy-minute starter. The eight tracking endpoints contribute the most columns (128), followed by advanced stats (73) and the Synergy play types (66). Many columns (raw totals, percentages, ranks) are not needed later, which is why the cleaning page reduces the table to a small set of rates.</p>
+<div id="52354ab6" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-13T01:04:19.363629Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-13T01:04:19.363477Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-13T01:04:19.373150Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-13T01:04:19.372460Z&quot;}}" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>show <span class="op">=</span> [<span class="st">"SEASON"</span>, <span class="st">"PLAYER_ID"</span>, <span class="st">"PLAYER_NAME"</span>, <span class="st">"TEAM_ABBREVIATION"</span>, <span class="st">"AGE"</span>, <span class="st">"BaseTot_GP"</span>, <span class="st">"BaseTot_MIN"</span>,</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Adv_POSS"</span>, <span class="st">"Adv_USG_PCT"</span>, <span class="st">"Adv_AST_PCT"</span>, <span class="st">"PT_Drives_DRIVES"</span>, <span class="st">"Zones_Restricted Area_FGA"</span>,</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Syn_Isolation_POSS"</span>, <span class="st">"Hustle_BOX_OUTS"</span>]</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>merged[show].head()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="4">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">SEASON</th>
+<th data-quarto-table-cell-role="th">PLAYER_ID</th>
+<th data-quarto-table-cell-role="th">PLAYER_NAME</th>
+<th data-quarto-table-cell-role="th">TEAM_ABBREVIATION</th>
+<th data-quarto-table-cell-role="th">AGE</th>
+<th data-quarto-table-cell-role="th">BaseTot_GP</th>
+<th data-quarto-table-cell-role="th">BaseTot_MIN</th>
+<th data-quarto-table-cell-role="th">Adv_POSS</th>
+<th data-quarto-table-cell-role="th">Adv_USG_PCT</th>
+<th data-quarto-table-cell-role="th">Adv_AST_PCT</th>
+<th data-quarto-table-cell-role="th">PT_Drives_DRIVES</th>
+<th data-quarto-table-cell-role="th">Zones_Restricted Area_FGA</th>
+<th data-quarto-table-cell-role="th">Syn_Isolation_POSS</th>
+<th data-quarto-table-cell-role="th">Hustle_BOX_OUTS</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>2020-21</td>
+<td>203932</td>
+<td>Aaron Gordon</td>
+<td>DEN</td>
+<td>25.0</td>
+<td>50</td>
+<td>1383.780000</td>
+<td>2868</td>
+<td>0.204</td>
+<td>0.165</td>
+<td>228</td>
+<td>159.0</td>
+<td>26.0</td>
+<td>19</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>2020-21</td>
+<td>1628988</td>
+<td>Aaron Holiday</td>
+<td>IND</td>
+<td>24.0</td>
+<td>66</td>
+<td>1176.086667</td>
+<td>2560</td>
+<td>0.189</td>
+<td>0.139</td>
+<td>383</td>
+<td>132.0</td>
+<td>25.0</td>
+<td>28</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>2020-21</td>
+<td>1630174</td>
+<td>Aaron Nesmith</td>
+<td>BOS</td>
+<td>21.0</td>
+<td>46</td>
+<td>668.731667</td>
+<td>1409</td>
+<td>0.133</td>
+<td>0.047</td>
+<td>73</td>
+<td>39.0</td>
+<td>NaN</td>
+<td>21</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>2020-21</td>
+<td>201143</td>
+<td>Al Horford</td>
+<td>BOS</td>
+<td>35.0</td>
+<td>28</td>
+<td>781.755000</td>
+<td>1639</td>
+<td>0.221</td>
+<td>0.206</td>
+<td>55</td>
+<td>77.0</td>
+<td>25.0</td>
+<td>64</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>2020-21</td>
+<td>202329</td>
+<td>Al-Farouq Aminu</td>
+<td>CHI</td>
+<td>30.0</td>
+<td>23</td>
+<td>434.140000</td>
+<td>887</td>
+<td>0.138</td>
+<td>0.101</td>
+<td>38</td>
+<td>36.0</td>
+<td>NaN</td>
+<td>12</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div id="42a511e1" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-13T01:04:19.375072Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-13T01:04:19.374924Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-13T01:04:19.395680Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-13T01:04:19.394874Z&quot;}}" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Data types and missing values in the raw merged table</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>types <span class="op">=</span> merged.dtypes.astype(<span class="bu">str</span>).value_counts().rename(<span class="st">"columns"</span>).to_frame()</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>na <span class="op">=</span> merged.isna().<span class="bu">sum</span>()</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Text columns:"</span>, merged.select_dtypes(exclude<span class="op">=</span><span class="st">"number"</span>).columns.tolist())</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Columns with any missing value: </span><span class="sc">{</span>(na <span class="op">&gt;</span> <span class="dv">0</span>)<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">}</span><span class="ss"> of </span><span class="sc">{</span>merged<span class="sc">.</span>shape[<span class="dv">1</span>]<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"  of which Synergy:"</span>, <span class="bu">int</span>(((na <span class="op">&gt;</span> <span class="dv">0</span>) <span class="op">&amp;</span> na.index.<span class="bu">str</span>.startswith(<span class="st">"Syn_"</span>)).<span class="bu">sum</span>()),</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>      <span class="st">"| catch-and-shoot / pull-up shooting %:"</span>,</span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>      <span class="bu">int</span>(((na <span class="op">&gt;</span> <span class="dv">0</span>) <span class="op">&amp;</span> na.index.<span class="bu">str</span>.contains(<span class="st">"CatchShoot|PullUpShot"</span>)).<span class="bu">sum</span>()))</span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>types</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Text columns: ['SEASON', 'PLAYER_NAME', 'TEAM_ABBREVIATION']
+Columns with any missing value: 76 of 500
+  of which Synergy: 66 | catch-and-shoot / pull-up shooting %: 10</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="5">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">columns</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">int64</th>
+<td>257</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">float64</th>
+<td>240</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">str</th>
+<td>3</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p><strong>What the output shows.</strong> The first rows of a few representative columns, the data types and where values are missing.</p>
+<p><strong>Reading it.</strong> The table is in <strong>wide CSV format, one row per player-season</strong>, identified by <code>SEASON</code> and <code>PLAYER_ID</code>. Apart from three text columns (season label, player name, team abbreviation) every column is numeric: counts are integers, and rates, percentages and minutes are floats. <code>TEAM_ABBREVIATION</code> is the player’s last team in a season. Missing values are of two known kinds: Synergy play types a player rarely ran (the source gives no row), and shooting percentages for shot types a player never took. Both are handled on the <em>Data Cleaning</em> page, where they are explained in detail.</p>
+</section>
+<section id="the-mvp-voting-table" class="level3">
+<h3 class="anchored" data-anchor-id="the-mvp-voting-table">The MVP voting table</h3>
+<div id="8b2a7fcb" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-13T01:04:19.397537Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-13T01:04:19.397334Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-13T01:04:19.411853Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-13T01:04:19.410989Z&quot;}}" data-execution_count="6">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>mvp <span class="op">=</span> pd.read_csv(mvp_file)</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>mvp<span class="sc">.</span>shape[<span class="dv">0</span>]<span class="sc">}</span><span class="ss"> vote-getters x </span><span class="sc">{</span>mvp<span class="sc">.</span>shape[<span class="dv">1</span>]<span class="sc">}</span><span class="ss"> columns"</span>)</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>by_season <span class="op">=</span> mvp.groupby(<span class="st">"SEASON"</span>).agg(vote_getters<span class="op">=</span>(<span class="st">"player"</span>, <span class="st">"size"</span>),</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>                                       winner<span class="op">=</span>(<span class="st">"player"</span>, <span class="st">"first"</span>),</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>                                       winner_share<span class="op">=</span>(<span class="st">"award_share"</span>, <span class="st">"max"</span>),</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>                                       max_points<span class="op">=</span>(<span class="st">"points_max"</span>, <span class="st">"first"</span>),</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>                                       sum_of_shares<span class="op">=</span>(<span class="st">"award_share"</span>, <span class="st">"sum"</span>))</span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>by_season.<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>69 vote-getters x 22 columns</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="6">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">vote_getters</th>
+<th data-quarto-table-cell-role="th">winner</th>
+<th data-quarto-table-cell-role="th">winner_share</th>
+<th data-quarto-table-cell-role="th">max_points</th>
+<th data-quarto-table-cell-role="th">sum_of_shares</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">SEASON</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2020-21</th>
+<td>15</td>
+<td>Nikola Jokić</td>
+<td>0.961</td>
+<td>1010</td>
+<td>2.602</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">2021-22</th>
+<td>12</td>
+<td>Nikola Jokić</td>
+<td>0.875</td>
+<td>1000</td>
+<td>2.600</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2022-23</th>
+<td>13</td>
+<td>Joel Embiid</td>
+<td>0.915</td>
+<td>1000</td>
+<td>2.600</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">2023-24</th>
+<td>9</td>
+<td>Nikola Jokić</td>
+<td>0.935</td>
+<td>990</td>
+<td>2.599</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2024-25</th>
+<td>12</td>
+<td>Shai Gilgeous-Alexander</td>
+<td>0.913</td>
+<td>1000</td>
+<td>2.600</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">2025-26</th>
+<td>8</td>
+<td>Shai Gilgeous-Alexander</td>
+<td>0.939</td>
+<td>1000</td>
+<td>2.600</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div id="3b8703fa" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-13T01:04:19.413503Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-13T01:04:19.413361Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-13T01:04:19.421097Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-13T01:04:19.420250Z&quot;}}" data-execution_count="7">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>mvp[[<span class="st">"SEASON"</span>, <span class="st">"rank"</span>, <span class="st">"player"</span>, <span class="st">"player_id_bref"</span>, <span class="st">"team_id"</span>, <span class="st">"votes_first"</span>,</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>     <span class="st">"points_won"</span>, <span class="st">"points_max"</span>, <span class="st">"award_share"</span>, <span class="st">"g"</span>]].head(<span class="dv">8</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="7">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">SEASON</th>
+<th data-quarto-table-cell-role="th">rank</th>
+<th data-quarto-table-cell-role="th">player</th>
+<th data-quarto-table-cell-role="th">player_id_bref</th>
+<th data-quarto-table-cell-role="th">team_id</th>
+<th data-quarto-table-cell-role="th">votes_first</th>
+<th data-quarto-table-cell-role="th">points_won</th>
+<th data-quarto-table-cell-role="th">points_max</th>
+<th data-quarto-table-cell-role="th">award_share</th>
+<th data-quarto-table-cell-role="th">g</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>2020-21</td>
+<td>1</td>
+<td>Nikola Jokić</td>
+<td>jokicni01</td>
+<td>DEN</td>
+<td>91</td>
+<td>971</td>
+<td>1010</td>
+<td>0.961</td>
+<td>72</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>2020-21</td>
+<td>2</td>
+<td>Joel Embiid</td>
+<td>embiijo01</td>
+<td>PHI</td>
+<td>1</td>
+<td>586</td>
+<td>1010</td>
+<td>0.580</td>
+<td>51</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>2020-21</td>
+<td>3</td>
+<td>Stephen Curry</td>
+<td>curryst01</td>
+<td>GSW</td>
+<td>5</td>
+<td>453</td>
+<td>1010</td>
+<td>0.449</td>
+<td>63</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>2020-21</td>
+<td>4</td>
+<td>Giannis Antetokounmpo</td>
+<td>antetgi01</td>
+<td>MIL</td>
+<td>1</td>
+<td>348</td>
+<td>1010</td>
+<td>0.345</td>
+<td>61</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>2020-21</td>
+<td>5</td>
+<td>Chris Paul</td>
+<td>paulch01</td>
+<td>PHO</td>
+<td>2</td>
+<td>139</td>
+<td>1010</td>
+<td>0.138</td>
+<td>70</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">5</th>
+<td>2020-21</td>
+<td>6</td>
+<td>Luka Dončić</td>
+<td>doncilu01</td>
+<td>DAL</td>
+<td>0</td>
+<td>42</td>
+<td>1010</td>
+<td>0.042</td>
+<td>66</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">6</th>
+<td>2020-21</td>
+<td>7</td>
+<td>Damian Lillard</td>
+<td>lillada01</td>
+<td>POR</td>
+<td>0</td>
+<td>38</td>
+<td>1010</td>
+<td>0.038</td>
+<td>67</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">7</th>
+<td>2020-21</td>
+<td>8</td>
+<td>Julius Randle</td>
+<td>randlju01</td>
+<td>NYK</td>
+<td>0</td>
+<td>20</td>
+<td>1010</td>
+<td>0.020</td>
+<td>71</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p><strong>What the output shows.</strong> One row per player who received MVP votes, per season: rank (a <code>T</code> marks a tie, e.g.&nbsp;<code>10T</code>), first-place votes, points won, the maximum possible points and the award share, plus Basketball-Reference’s own per-game stats, which are not used later.</p>
+<p><strong>Reading it.</strong> The scrape returned <strong>69 vote-getters</strong>, 8 to 15 per season. Two checks confirm it is complete and correctly parsed:</p>
+<ul>
+<li><code>points_max</code> is between 990 and 1,010, which is 10 points (a first-place vote) times the 99 to 101 ballots cast in each season.</li>
+<li>The award shares in each season add up to <strong>2.6</strong>. Every ballot hands out 10 + 7 + 5 + 3 + 1 = 26 points, so a complete table must sum to 26 / 10 = 2.6 of the maximum.</li>
+</ul>
+<p>The <code>rank</code> column is stored as text because of the tie markers (15 of the 69 rows are ties, all outside the top 3, e.g.&nbsp;three players tied for 13th in 2020-21); it is converted to an integer during cleaning. Players without votes are not in this table at all, and are given an award share of 0 when the two sources are joined.</p>
+</section>
+<section id="from-raw-data-to-the-three-targets" class="level3">
+<h3 class="anchored" data-anchor-id="from-raw-data-to-the-three-targets">From raw data to the three targets</h3>
+<p>The targets are built on the <em>Data Cleaning</em> page by joining this table to the player table on season and a normalised player name:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Target</th>
+<th>Type</th>
+<th>Definition</th>
+<th>Raw columns used</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>award_share</code></td>
+<td>regression</td>
+<td>points won / maximum points; 0 without votes</td>
+<td><code>award_share</code></td>
+</tr>
+<tr class="even">
+<td><code>got_votes</code></td>
+<td>binary</td>
+<td>at least one vote</td>
+<td>presence in the voting table</td>
+</tr>
+<tr class="odd">
+<td><code>mvp_tier</code></td>
+<td>multiclass</td>
+<td><code>top3</code> (rank 1 to 3), <code>votes</code> (other vote-getters), <code>none</code></td>
+<td><code>rank</code></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+</section>
+<section id="summary-and-interpretation-of-results" class="level1">
+<h1>Summary and interpretation of results</h1>
+<p><em>AI use: the text and analysis in this section were drafted with Claude.</em><sup><a href="../../index.html#ref-claude_code">8</a></sup></p>
+<section id="what-was-collected" class="level2">
+<h2 class="anchored" data-anchor-id="what-was-collected">What was collected</h2>
+<p><em>AI use: the text and analysis in this section were drafted with Claude.</em><sup><a href="../../index.html#ref-claude_code">8</a></sup></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>File (in <code>data/raw-data/</code>)</th>
+<th>Format</th>
+<th>Rows</th>
+<th>Columns</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>nba_stats/&lt;season&gt;/&lt;endpoint&gt;.csv</code></td>
+<td>CSV, 26 per season (156 in total)</td>
+<td>one per qualifying player (Synergy: per player and team, only if the play type was run)</td>
+<td>14 to 79</td>
+<td>each API response as returned, filtered to players with more than 400 minutes</td>
+</tr>
+<tr class="even">
+<td><code>nba_skills_merged_&lt;season&gt;.csv</code></td>
+<td>CSV, 6 files</td>
+<td>378 to 409 per season, 2,357 in total</td>
+<td>500</td>
+<td>all endpoints side by side, one row per player, columns prefixed by endpoint</td>
+</tr>
+<tr class="odd">
+<td><code>mvp_voting_2020-21_to_2025-26.csv</code></td>
+<td>CSV</td>
+<td>69 (vote-getters only)</td>
+<td>22</td>
+<td>Basketball-Reference MVP voting with rank, points and award share</td>
+</tr>
+</tbody>
+</table>
+<p>The raw data take about 14 MB. They support all three required targets (regression, binary and multiclass, all from the voting table), and the player table provides several hundred candidate features, from which the cleaning page builds 18 skill indicators.</p>
+</section>
+<section id="linking-to-the-data-and-the-code" class="level2">
+<h2 class="anchored" data-anchor-id="linking-to-the-data-and-the-code">Linking to the data and the code</h2>
+<p><em>AI use: the text and analysis in this section were drafted with Claude.</em><sup><a href="../../index.html#ref-claude_code">8</a></sup></p>
+<ul>
+<li><strong>Code:</strong> <a href="pull_nba.py"><code>pull_nba.py</code></a> and <a href="pull_mvp.py"><code>pull_mvp.py</code></a>, in this folder of the project repository, and reproduced in full above. The page after this one, <a href="../../technical-details/data-cleaning/main.html">Data Cleaning</a>, starts from exactly these files.</li>
+<li><strong>Raw data:</strong> following the course rules, <code>data/raw-data/</code> is listed in <code>.gitignore</code> and is not on GitHub. A copy of the data folder is available on Google Drive: <strong><a href="https://drive.google.com/drive/folders/1xAuDtHY9tJH6tFKhRdj6kSWyaakhPMMg">project data (Google Drive)</a></strong>. Re-running the two scripts reproduces the files; the only differences to expect are small revisions NBA.com sometimes makes to tracking and hustle numbers after a season ends, and more games for a season that is still in progress.</li>
+</ul>
+</section>
+<section id="challenges" class="level2">
+<h2 class="anchored" data-anchor-id="challenges">Challenges</h2>
+<p><em>AI use: the text and analysis in this section were drafted with Claude.</em><sup><a href="../../index.html#ref-claude_code">8</a></sup></p>
+<ul>
+<li><strong>Access to stats.nba.com.</strong> The site rejects requests from most cloud and data-centre IP addresses and throttles fast clients, so the pull runs on a home or university network, with a pause after every call and retries with exponential backoff. With these pauses a season takes one to two minutes (26 calls), so the full pull takes about ten minutes.</li>
+<li><strong>One row per player.</strong> Three endpoints do not return one row per player: Synergy (one row per team for traded players, no row for rarely used play types), the shot-zone endpoint (two-level header) and the defended-FG endpoint (traded players occasionally split by position). These are fixed in the merge, with assertions that stop the script if any endpoint still has duplicates.</li>
+<li><strong>Two sources, no shared id.</strong> NBA.com and Basketball-Reference use different player ids and some names differ (NBA.com lists “Jimmy Butler III”). The voting table keeps Basketball-Reference’s id, and the join on a normalised name is done and checked on the cleaning page, where all 69 vote-getters are matched.</li>
+<li><strong>Character encoding.</strong> Basketball-Reference pages are UTF-8, but <code>requests</code> guessed Latin-1, which garbled accented names. Forcing UTF-8 fixed it.</li>
+<li><strong>Scraping etiquette.</strong> Basketball-Reference limits automated access, so the scraper makes only six requests, respects the crawl delay in robots.txt and identifies itself.</li>
+</ul>
+</section>
+<section id="benchmarks" class="level2">
+<h2 class="anchored" data-anchor-id="benchmarks">Benchmarks</h2>
+<p><em>AI use: the text and analysis in this section were drafted with Claude.</em><sup><a href="../../index.html#ref-claude_code">8</a></sup></p>
+<p>The pull is consistent with the official numbers it can be checked against: the minimum minutes per season sit just above the 400-minute cutoff, every endpoint lines up on the same players, the award shares of each season add up to 2.6 (the total implied by the 10-7-5-3-1 ballot),, and the winners are Jokić (2020-21, 2021-22, 2023-24), Embiid (2022-23) and Gilgeous-Alexander (2024-25, 2025-26), with the shares shown above.</p>
+</section>
+<section id="conclusion-and-next-steps" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion-and-next-steps">Conclusion and next steps</h2>
+<p><em>AI use: the text and analysis in this section were drafted with Claude.</em><sup><a href="../../index.html#ref-claude_code">8</a></sup></p>
+<p>The collection step produced a complete, reproducible raw dataset: 2,357 player-seasons with 500 statistics each from an API, and the MVP voting from a scraped source, with the raw files left exactly as collected. The next step, <a href="../../technical-details/data-cleaning/main.html">Data Cleaning</a>, turns the counts into per-possession rates and shares, selects the skill indicators, handles the missing Synergy rows and joins the voting to create the three targets. Possible extensions are adding earlier seasons (tracking data go back to 2013-14, but the 65-game rule and the league’s style have changed since), playoff statistics, and other award votes (All-NBA teams) as alternative definitions of a star.</p>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

@@ -1,0 +1,44 @@
+# Summary and interpretation of results
+
+*AI use: the text and analysis in this section were drafted with Claude.*^[8](../../index.qmd#ref-claude_code)^
+
+## What was collected
+
+*AI use: the text and analysis in this section were drafted with Claude.*^[8](../../index.qmd#ref-claude_code)^
+
+| File (in `data/raw-data/`) | Format | Rows | Columns | Content |
+|---|---|---|---|---|
+| `nba_stats/<season>/<endpoint>.csv` | CSV, 26 per season (156 in total) | one per qualifying player (Synergy: per player and team, only if the play type was run) | 14 to 79 | each API response as returned, filtered to players with more than 400 minutes |
+| `nba_skills_merged_<season>.csv` | CSV, 6 files | 378 to 409 per season, 2,357 in total | 500 | all endpoints side by side, one row per player, columns prefixed by endpoint |
+| `mvp_voting_2020-21_to_2025-26.csv` | CSV | 69 (vote-getters only) | 22 | Basketball-Reference MVP voting with rank, points and award share |
+
+The raw data take about 14 MB. They support all three required targets (regression, binary and multiclass, all from the voting table), and the player table provides several hundred candidate features, from which the cleaning page builds 18 skill indicators.
+
+## Linking to the data and the code
+
+*AI use: the text and analysis in this section were drafted with Claude.*^[8](../../index.qmd#ref-claude_code)^
+
+* **Code:** [`pull_nba.py`](pull_nba.py) and [`pull_mvp.py`](pull_mvp.py), in this folder of the project repository, and reproduced in full above. The page after this one, [Data Cleaning](../data-cleaning/main.ipynb), starts from exactly these files.
+* **Raw data:** following the course rules, `data/raw-data/` is listed in `.gitignore` and is not on GitHub. A copy of the data folder is available on Google Drive: **[project data (Google Drive)](https://drive.google.com/drive/folders/1xAuDtHY9tJH6tFKhRdj6kSWyaakhPMMg)**. Re-running the two scripts reproduces the files; the only differences to expect are small revisions NBA.com sometimes makes to tracking and hustle numbers after a season ends, and more games for a season that is still in progress.
+
+## Challenges
+
+*AI use: the text and analysis in this section were drafted with Claude.*^[8](../../index.qmd#ref-claude_code)^
+
+* **Access to stats.nba.com.** The site rejects requests from most cloud and data-centre IP addresses and throttles fast clients, so the pull runs on a home or university network, with a pause after every call and retries with exponential backoff. With these pauses a season takes one to two minutes (26 calls), so the full pull takes about ten minutes.
+* **One row per player.** Three endpoints do not return one row per player: Synergy (one row per team for traded players, no row for rarely used play types), the shot-zone endpoint (two-level header) and the defended-FG endpoint (traded players occasionally split by position). These are fixed in the merge, with assertions that stop the script if any endpoint still has duplicates.
+* **Two sources, no shared id.** NBA.com and Basketball-Reference use different player ids and some names differ (NBA.com lists "Jimmy Butler III"). The voting table keeps Basketball-Reference's id, and the join on a normalised name is done and checked on the cleaning page, where all 69 vote-getters are matched.
+* **Character encoding.** Basketball-Reference pages are UTF-8, but `requests` guessed Latin-1, which garbled accented names. Forcing UTF-8 fixed it.
+* **Scraping etiquette.** Basketball-Reference limits automated access, so the scraper makes only six requests, respects the crawl delay in robots.txt and identifies itself.
+
+## Benchmarks
+
+*AI use: the text and analysis in this section were drafted with Claude.*^[8](../../index.qmd#ref-claude_code)^
+
+The pull is consistent with the official numbers it can be checked against: the minimum minutes per season sit just above the 400-minute cutoff, every endpoint lines up on the same players, the award shares of each season add up to 2.6 (the total implied by the 10-7-5-3-1 ballot),, and the winners are Jokić (2020-21, 2021-22, 2023-24), Embiid (2022-23) and Gilgeous-Alexander (2024-25, 2025-26), with the shares shown above.
+
+## Conclusion and next steps
+
+*AI use: the text and analysis in this section were drafted with Claude.*^[8](../../index.qmd#ref-claude_code)^
+
+The collection step produced a complete, reproducible raw dataset: 2,357 player-seasons with 500 statistics each from an API, and the MVP voting from a scraped source, with the raw files left exactly as collected. The next step, [Data Cleaning](../data-cleaning/main.ipynb), turns the counts into per-possession rates and shares, selects the skill indicators, handles the missing Synergy rows and joins the voting to create the three targets. Possible extensions are adding earlier seasons (tracking data go back to 2013-14, but the 65-game rule and the league's style have changed since), playoff statistics, and other award votes (All-NBA teams) as alternative definitions of a star.

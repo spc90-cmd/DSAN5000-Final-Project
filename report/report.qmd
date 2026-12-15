@@ -1,0 +1,368 @@
+---
+title: "How Many Superstars Are There in the NBA?"
+subtitle: "What six seasons of player data and MVP voting say about NBA Stardom"
+execute:
+  echo: false
+  warning: false
+---
+
+```{python}
+#| label: setup
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+plt.rcParams.update({"figure.dpi": 110, "axes.spines.top": False, "axes.spines.right": False,
+                     "axes.edgecolor": "#666666", "axes.labelcolor": "#191919",
+                     "xtick.color": "#666666", "ytick.color": "#666666", "font.size": 10})
+BLUE, ORANGE, RED, LIGHT, DARK = "#257de0", "#f47230", "#ec4647", "#d4d4d4", "#191919"
+
+DATA = Path("../data/processed-data")
+mvp = pd.read_csv(DATA / "nba_skills_mvp.csv")
+clusters = pd.read_csv(DATA / "player_clusters.csv")
+preds = pd.read_csv(DATA / "supervised_predictions.csv")
+
+KEY = ["player_id", "season"]
+df = (mvp.merge(clusters[KEY + ["km_archetype", "tsne_x", "tsne_y"]], on=KEY)
+         .merge(preds[KEY + ["pred_award_share", "p_votes", "p_tier_top3"]], on=KEY))
+SEASONS = sorted(df["season"].unique())
+STAR_ROLES = ["On-ball creators", "Hub bigs"]
+ROLE_COLOR = {"On-ball creators": BLUE, "Hub bigs": ORANGE}
+
+def short(name):
+    """'Shai Gilgeous-Alexander' -> 'S. Gilgeous-Alexander'."""
+    first, *rest = name.split(" ")
+    return f"{first[0]}. {' '.join(rest)}" if rest else name
+```
+
+## The short answer
+
+Superstardom in the NBA is a status that rarely appears well defined in the media. NBA analysts get paid millions of dollars to sit and scrutinize which players are and are not superstars, and will still come to a different conclusion than millions of fans that are watching. The word is used to describe Unanimous MVPs as well as the best player on a fringe playoff team. Despite its ambiguity, the term holds weight: the label shapes **max contracts, trade prices, marketing budgets and TV schedules** and teams spend hundreds of millions of dollars on the mere beliefe that a player is, or will become, a **Superstar**.
+
+
+My project looked at every NBA player who played at least 400 minutes in the six seasons from **2020-21 to 2025-26** (2,357 player-seasons) and asked the question, *"How many Superstars are there?"* with data instead of opinion. I used the clearest public verdict on who is elite, **MVP voting**, as the yardstick. The answer has three layers:
+
+## How many superstars? It depends how strict you are, but there is a clear shape
+
+* **About 10 to 12 players per season are "in the conversation"**: they play the kind of role and produce the kind of season that gets MVP votes.
+* **About 5 per season are near-certain** to receive votes.
+* **About 3 per season are clearly in a class of their own.**
+:::
+
+There is **no natural cutoff** between superstars and very good players. Stardom is like a cone of light on a dark night, it is not clear where light cuts to dark, but at some point it does. This report explains how we found our starts, and what it means for the people who make decisions about the stars of the NBA.
+
+## What was done, in plain terms
+
+I never asked the data "who is the best?", instead I asked two simpler questions and compared the answers:
+
+1. **Do superstars *play* differently?** Players were described by 18 measures of *how* they play: how much of the offence runs through them, where they shoot from, how they pass, defend and move. Then, an algorithm grouped similar players together **without telling it who got MVP votes**. If superstars are truly a breed of their own, they should show up as a unique group.
+2. **Can we predict who voters will pick?** We trained models on five seasons of data and asked them to predict the MVP voting of the **sixth season, which they had never seen**. We did this six times, once for each season. If the predictions are accurate, the models will have highlighted that they learned what separates the elites from everyone else.
+
+The full methods, with all the checks, are on the technical pages: [EDA](../technical-details/eda/main.ipynb), [Unsupervised Learning](../technical-details/unsupervised-learning/main.ipynb) and [Supervised Learning](../technical-details/supervised-learning/main.ipynb).
+
+## The stage: a few names dominate the MVP race
+
+Before looking at any model, I think that it would help to see how concentrated the MVP race has been over the last 6 years. Looking at the chart below, we can see that only 7 players have received a top 3 MVP nod in the last 6 seasons. The NBA MVP has not seen a lot of parity in either its races or winners, as we can see that Jokić, Embiid and Antetokounmpo took 12 of the 18 spots. For each year, the darker the square, the higher the concentration of votes that went to that player (a unanimous MVP would be 100%).
+
+```{python}
+#| label: fig-ballots
+#| fig-cap: "MVP vote share of every player with at least one top-3 finish, 2020-21 to 2025-26. Darker = more of the vote. Numbers are the player's finish in that season."
+top3_players = df.loc[df["mvp_tier"] == "top3", "player"].unique()
+grid = (df[df["player"].isin(top3_players)]
+        .pivot_table(index="player", columns="season", values="award_share", aggfunc="max")
+        .reindex(columns=SEASONS))
+rank = (df[df["player"].isin(top3_players)]
+        .pivot_table(index="player", columns="season", values="mvp_rank", aggfunc="min")
+        .reindex(columns=SEASONS))
+order = grid.fillna(0).sum(axis=1).sort_values(ascending=True).index
+grid, rank = grid.loc[order], rank.loc[order]
+
+fig, ax = plt.subplots(figsize=(7.5, 0.48 * len(grid) + 1))
+im = ax.imshow(grid.fillna(0).values, cmap="Oranges", vmin=0, vmax=1, aspect="auto")
+for i in range(grid.shape[0]):
+    for j in range(grid.shape[1]):
+        r = rank.iat[i, j]
+        if pd.notna(r):
+            share = grid.iat[i, j]
+            ax.text(j, i, f"#{int(r)}", ha="center", va="center", fontsize=9,
+                    color="white" if share > 0.55 else DARK, fontweight="bold" if r == 1 else None)
+ax.set_xticks(range(len(SEASONS)), SEASONS)
+ax.set_yticks(range(len(grid)), grid.index)
+ax.tick_params(length=0)
+for s in ax.spines.values():
+    s.set_visible(False)
+cb = fig.colorbar(im, ax=ax, fraction=0.03, pad=0.02)
+cb.set_label("share of MVP vote")
+cb.ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:.0%}"))
+plt.tight_layout()
+plt.show()
+```
+
+
+## Finding 1: superstars are not a different *kind* of player
+
+When we grouped players by playing style alone, the algorithm found **seven player types**: on-ball creators, secondary guards, spot-up shooters, perimeter defenders, role forwards, rim-running centres and "hub" big men who run the offence from the post or the elbow.
+
+There was no 8th category called superstar, or elite player, showing that elite player-seasons do not necessarily look the same. The map below places every player-season so that players with similar styles sit close together. If superstars were truly a separate kind of player, we would see the "superstars" sitting together on an island, instead they sit at the outer edges of two distinct crowded regions.
+
+```{python}
+#| label: fig-style-map
+#| fig-cap: "Style map of all 2,357 player-seasons. Players who play alike sit close together. Colours mark the two player types that produce MVP candidates; black outlines mark seasons that received MVP votes, and stars mark top-3 finishes."
+fig, ax = plt.subplots(figsize=(7.5, 6))
+other = df[~df["km_archetype"].isin(STAR_ROLES)]
+ax.scatter(other["tsne_x"], other["tsne_y"], s=6, color=LIGHT, label="Other five player types", rasterized=True)
+for role in STAR_ROLES:
+    g = df[df["km_archetype"] == role]
+    ax.scatter(g["tsne_x"], g["tsne_y"], s=7, color=ROLE_COLOR[role], alpha=0.45, label=role, rasterized=True)
+v = df[df["got_votes"] & (df["mvp_tier"] != "top3")]
+ax.scatter(v["tsne_x"], v["tsne_y"], s=28, facecolor="none", edgecolor=DARK, linewidth=0.9, label="Received MVP votes")
+t = df[df["mvp_tier"] == "top3"]
+ax.scatter(t["tsne_x"], t["tsne_y"], s=110, marker="*", color=DARK, label="Top-3 MVP finish")
+# label each MVP winner once, at the average position of their MVP seasons
+for name, g in t[t["mvp_rank"] == 1].groupby("player"):
+    ax.annotate(f"{name} (MVP)", (g["tsne_x"].mean(), g["tsne_y"].mean()), fontsize=8,
+                xytext=(8, 8), textcoords="offset points", color=DARK, fontweight="bold",
+                bbox=dict(boxstyle="round,pad=0.2", fc="white", ec="none", alpha=0.85))
+ax.set_xticks([]); ax.set_yticks([])
+ax.spines["left"].set_visible(False); ax.spines["bottom"].set_visible(False)
+ax.legend(loc="lower left", fontsize=8, frameon=False)
+plt.tight_layout()
+plt.show()
+```
+
+**How to read it:** the blue region is guards and wings who create their own shot and run the offence, this cluster contains players like Dončić, Gilgeous-Alexander, Brunson. The orange region is big men who act as the team's central hub, players like Jokić, Embiid, Antetokounmpo. The MVP seasons sit at the far edges of those regions, where the role is at its most extreme, but there are always ordinary starters right next to them. 
+
+This is what gave us our first conclusion: stars are the **most extreme version of a common role**, not a separate species.
+
+That still tells us something useful. Almost every MVP candidate comes from just those two roles:
+
+```{python}
+#| label: fig-roles
+#| fig-cap: "Share of all player-seasons in each player type (grey) against its share of the 69 seasons that received MVP votes (colour). Two types hold 21% of the league but 66 of 69 vote-getting seasons and all 18 top-3 finishes."
+tab = (df.groupby("km_archetype")
+         .agg(seasons=("player", "size"), votes=("got_votes", "sum"),
+              top3=("mvp_tier", lambda s: (s == "top3").sum())))
+tab["pct_league"] = tab["seasons"] / tab["seasons"].sum()
+tab["pct_votes"] = tab["votes"] / tab["votes"].sum()
+tab = tab.sort_values(["pct_votes", "pct_league"])
+
+fig, ax = plt.subplots(figsize=(7.5, 3.8))
+y = np.arange(len(tab))
+ax.barh(y + 0.2, tab["pct_league"], height=0.38, color=LIGHT, label="share of all player-seasons")
+cols = [ROLE_COLOR.get(i, "#7a7a7a") for i in tab.index]
+ax.barh(y - 0.2, tab["pct_votes"], height=0.38, color=cols, label="share of MVP vote-getters")
+for yi, (_, r) in zip(y, tab.iterrows()):
+    ax.text(r["pct_votes"] + 0.01, yi - 0.2, f"{int(r['votes'])} of 69", va="center", fontsize=8.5)
+ax.set_yticks(y, tab.index)
+ax.xaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:.0%}"))
+ax.set_xlim(0, 0.8)
+from matplotlib.patches import Patch
+ax.legend(handles=[Patch(color=LIGHT, label="share of all player-seasons"),
+                   Patch(color=BLUE, label="share of MVP vote-getters (on-ball creators)"),
+                   Patch(color=ORANGE, label="share of MVP vote-getters (hub bigs)"),
+                   Patch(color="#7a7a7a", label="share of MVP vote-getters (other types)")],
+          frameon=False, fontsize=8, loc="lower right")
+plt.tight_layout()
+plt.show()
+```
+
+The fact that Spot-up shooters, secondary guards and role forwards together make up more than half of the league yet received **zero** MVP votes in six seasons tells us a simple lesson: **in order to be a superstar, the team has to run through you.** But having this role on a team is not enough by itself to deem one to be a superstar. The two roles in which stars appeared had 492 player-seasons, though roughly one in seven received a single vote. There must be something more to the mix.
+
+## Finding 2: what turns a star *role* into a star *season*
+
+Next, the players were analyzed with the following additional information: a player's **availability**, how much that player's **team won**, and how **productive** the player was. Adding this information led to the predictions becoming increasingly more accurate. The followingchart below shows us why, using the 20 heaviest-usage players in the two star roles each season. These are all players whose teams run the offence through them, so style is roughly held constant.
+
+```{python}
+#| label: fig-drivers
+#| fig-cap: "Among the 20 heaviest-usage players in the two star roles each season (118 player-seasons), the share who received any MVP votes, by games played (left) and by their team's winning percentage in the games they played (right)."
+r = df[df["km_archetype"].isin(STAR_ROLES)].copy()
+r["usg_rank"] = r.groupby("season")["usg_pct"].rank(ascending=False)
+top = r[r["usg_rank"] <= 20].copy()
+top["games"] = pd.cut(top["gp"], [0, 55, 64, 90], labels=["55 or fewer", "56 to 64", "65 or more"])
+top["win"] = pd.qcut(top["out_w_pct"], 3, labels=["Bottom third", "Middle third", "Top third"])
+
+fig, axes = plt.subplots(1, 2, figsize=(8, 3.4), sharey=True)
+for ax, col, title, xl in [(axes[0], "games", "Availability", "games played"),
+                           (axes[1], "win", "Team success", "team winning % (within this group)")]:
+    g = top.groupby(col, observed=True)["got_votes"].agg(["mean", "size"])
+    bars = ax.bar(g.index.astype(str), g["mean"], color=[LIGHT, "#9cc3f0", BLUE], width=0.6)
+    for b, (_, row) in zip(bars, g.iterrows()):
+        ax.text(b.get_x() + b.get_width() / 2, row["mean"] + 0.02, f"{row['mean']:.0%}",
+                ha="center", fontsize=10, fontweight="bold")
+        ax.text(b.get_x() + b.get_width() / 2, 0.02, f"n={int(row['size'])}", ha="center", fontsize=8, color="#555555")
+    ax.set_title(title, loc="left", fontsize=11, fontweight="bold")
+    ax.set_xlabel(xl)
+axes[0].set_ylabel("received MVP votes")
+axes[0].yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:.0%}"))
+axes[0].set_ylim(0, 0.85)
+plt.tight_layout()
+plt.show()
+```
+
+Two things stand out:
+
+* **Availability is now part of being a superstar.** Since 2023-24, the league has implemented a **65-game rule** that mandates that players who do not play 20+ minutes in more than 17 games are ineligible for MVP and the other major awards. Though even before the implementation of this rule, voters punished missed time. Of the high-usage stars who played 55 games or fewer, only **7%** got votes; of those who played 65 or more, **67%** did. Joel Embiid is the clearest case: MVP in 2022-23, then no votes at all in the next three seasons, largely do to his on-court availability as he only played 39, 19 and 38 games in each season respectively.
+* **Winning matters as much as playing well.** A heavy-usage player on a team in the bottom third of this group got votes only **10%** of the time, against **69%** on the best teams. Voters reward the player who carries a *winning* team.
+
+Put together: **style gets a player into the conversation but production, winning and staying on the court decide who stays in it.** 
+
+## Finding 3: MVP voting is surprisingly predictable
+
+Our best model learned from five seasons and predicted the sixth, without ever seeing that season's votes. It did this for each of the six seasons in turn.
+
+```{python}
+#| label: fig-predicted
+#| fig-cap: "Predicted against actual share of the MVP vote for every player-season that received votes or was predicted to. Each prediction was made without seeing that season's voting. Points on the dashed line are perfect predictions; orange points are the six actual MVPs (listed in the table below)."
+show = df[(df["award_share"] > 0) | (df["pred_award_share"] > 0.03)]
+fig, ax = plt.subplots(figsize=(6.5, 5.5))
+ax.plot([0, 1], [0, 1], ls="--", color="#999999", lw=1)
+ax.scatter(show["award_share"], show["pred_award_share"], s=30, color=BLUE, alpha=0.65, edgecolor="white")
+winners = df[df["mvp_rank"] == 1]
+ax.scatter(winners["award_share"], winners["pred_award_share"], s=60, color=ORANGE, edgecolor=DARK, zorder=3,
+           label="actual MVP of the season")
+ax.scatter([], [], s=30, color=BLUE, label="every other player-season")
+ax.legend(frameon=False, fontsize=8.5, loc="upper left")
+ax.set_xlabel("actual share of MVP vote")
+ax.set_ylabel("predicted share of MVP vote")
+for a in (ax.xaxis, ax.yaxis):
+    a.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:.0%}"))
+ax.set_xlim(-0.02, 1.02); ax.set_ylim(-0.02, 1.02)
+plt.tight_layout()
+plt.show()
+```
+
+```{python}
+#| label: tbl-picks
+#| tbl-cap: "Model's pick against the actual MVP, season by season."
+rows = []
+for s in SEASONS:
+    g = df[df["season"] == s]
+    actual = g.loc[g["award_share"].idxmax(), "player"]
+    pick = g.loc[g["pred_award_share"].idxmax(), "player"]
+    a3 = set(g.nlargest(3, "award_share")["player"])
+    p3 = set(g.nlargest(3, "pred_award_share")["player"])
+    rows.append({"Season": s, "Actual MVP": actual, "Model's pick": pick,
+                 "Correct?": "Yes" if actual == pick else "No",
+                 "Top-3 finishers found": f"{len(a3 & p3)} of 3"})
+pd.DataFrame(rows).style.hide(axis="index")
+```
+
+In plain numbers:
+
+* The model was able to **correctly name the actual MVP in 3 of 6 seasons**. Two of the guesses it missedz were close races among the top three (it picked Embiid over Jokić in 2020-21, and Wembanyama over Gilgeous-Alexander in 2025-26). The clear miss was 2022-23, when it picked Luka Dončić, who had a huge statistical season but finished 8th on a Dallas team that missed the playoffs, once again highlighting how important it is for MVPs to be on winning teams.
+* The model was able to **find 15 of the 18 top-3 finishers** among its three highest predictions each season.
+* The model explained about **68% of the variation** in vote share across all players.
+* The predictions are relatively cautious when it comes to guessing most winners. This is largely because the model handed MVP votes out more evenly than real voters, as real voters sometimes hand out votes only to top contenders.
+
+Because the model gets the elite right on seasons it has never seen, its predictions are a fair, consistent way to measure *how* elite each player was, instead of relying on the single ranking of one ballot.
+
+## Finding 4: so how many superstars are there?
+
+For every player-season, the model gives two chances: the chance of **receiving any MVP votes**, and the chance of **finishing in the top three**. If superstars were a clearly separate group, we would see a few players near 100% and then a sharp drop. The chart below shows what actually happens.
+
+```{python}
+#| label: fig-curves
+#| fig-cap: "Each line is one season, with that season's players sorted from most to least likely. Left: the chance of receiving any MVP votes falls gradually over the top 10 to 15 players, with no common break point. Right: the chance of a top-3 finish drops sharply after the top two or three players."
+fig, axes = plt.subplots(1, 2, figsize=(8.5, 3.6))
+cmap = plt.get_cmap("viridis")
+for i, s in enumerate(SEASONS):
+    g = df[df["season"] == s]
+    pv = np.sort(g["p_votes"].values)[::-1][:20]
+    pt = np.sort(g["p_tier_top3"].values)[::-1][:10]
+    c = cmap(i / (len(SEASONS) - 1))
+    axes[0].plot(range(1, 21), pv, marker="o", ms=3, lw=1.3, color=c, label=s)
+    axes[1].plot(range(1, 11), pt, marker="o", ms=3, lw=1.3, color=c)
+axes[0].set_title("Chance of receiving MVP votes", loc="left", fontsize=10.5, fontweight="bold")
+axes[1].set_title("Chance of a top-3 finish", loc="left", fontsize=10.5, fontweight="bold")
+axes[0].set_xticks([1, 5, 10, 15, 20]); axes[1].set_xticks(range(1, 11))
+axes[1].axvspan(0.6, 3.4, color=ORANGE, alpha=0.08)
+for ax in axes:
+    ax.set_xlabel("player's rank within the season")
+    ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:.0%}"))
+    ax.set_ylim(-0.03, 1.05)
+axes[0].legend(fontsize=7.5, frameon=False, loc="upper right")
+plt.tight_layout()
+plt.show()
+```
+
+The left graph is the main evidence that **there is no clean cutoff**: the chance of getting MVP votes move at a gradual descent, and the number of players that have over a 50% shot at getting a vote varies from 6-14 throughout the years, highlighting any cutoff would be arbitrary.  The right panel shows the one place where there *is* a gap: there is a very large leap that happens in, each season 2-3 players have a mucher higher chance of finishing top-3 in the model than anyone else. 
+
+Turning these chances into counts gives the three layers from the start of this report:
+
+```{python}
+#| label: fig-funnel
+#| fig-cap: "Three ways of counting superstars, per season. Bars show the six-season average; dots show each season."
+counts = pd.DataFrame({
+    s: {"In the conversation\n(expected number of\nvote-getters)": g["p_votes"].sum(),
+        "Near-certain\n(over 90% chance\nof votes)": (g["p_votes"] > 0.9).sum(),
+        "In a class of their own\n(expected top-3\nfinishers)": g["p_tier_top3"].sum()}
+    for s, g in df.groupby("season")}).T
+
+fig, ax = plt.subplots(figsize=(7.5, 3.2))
+y = np.arange(counts.shape[1])[::-1]
+means = counts.mean()
+ax.barh(y, means.values, color=["#9cc3f0", BLUE, ORANGE], height=0.6)
+for yi, col in zip(y, counts.columns):
+    ax.scatter(counts[col], np.full(len(counts), yi), color=DARK, s=14, zorder=3)
+    label = "about 11 to 12" if means[col] > 10 else f"about {means[col]:.0f}"
+    ax.text(counts[col].max() + 0.4, yi, f"{label} per season", va="center", fontsize=10,
+            fontweight="bold")
+ax.set_yticks(y, counts.columns, fontsize=8.5)
+ax.set_xlabel("players per season")
+ax.set_xlim(0, 20)
+plt.tight_layout()
+plt.show()
+```
+
+* **About 11 or 12 players per season are in the conversation.** The model expects about 11 or 12 players per season to receive at least one vote per year for the MVP, which matches what we saw in real life: over the 6 year span of this study 69 players received a vote which is 11.5.
+* **About 5 per season are near-certain** to get votes. These are likely the seasons where the star role, production, winning and availability all line up.
+* **About 3 per season are in a class of their own.** This is the expected number of top-3 finishers that the model came up, and it is where the gap in the right-hand chart appears.
+
+Finally, if we list every season in which the model gave a player at least a one-in-four chance of a top-3 finish, we get 21 player-seasons (about 3.5 per season) and only **seven different names**:
+
+```{python}
+#| label: fig-elite
+#| fig-cap: "Every player-season with at least a 25% predicted chance of a top-3 MVP finish. Circle size shows that chance; colour shows the player type. Only seven players ever reached this level."
+elite = df.loc[df["p_tier_top3"] >= 0.25, ["season", "player", "p_tier_top3", "km_archetype"]]
+names = elite.groupby("player").size().sort_values().index
+fig, ax = plt.subplots(figsize=(7.5, 3.2))
+for _, e in elite.iterrows():
+    ax.scatter(SEASONS.index(e["season"]), list(names).index(e["player"]), s=60 + 500 * e["p_tier_top3"],
+               color=ROLE_COLOR.get(e["km_archetype"], "#7a7a7a"), alpha=0.85, edgecolor="white")
+ax.set_xticks(range(len(SEASONS)), SEASONS)
+ax.set_yticks(range(len(names)), names)
+ax.set_xlim(-0.5, len(SEASONS) - 0.5); ax.set_ylim(-0.6, len(names) - 0.4)
+ax.grid(axis="y", color="#eeeeee"); ax.set_axisbelow(True)
+for lab, col in ROLE_COLOR.items():
+    ax.scatter([], [], color=col, s=60, label=lab)
+ax.legend(frameon=False, fontsize=8, loc="upper left", bbox_to_anchor=(1.0, 1.0), title="Player type", title_fontsize=8)
+plt.tight_layout()
+plt.show()
+```
+
+Jokić is on the list in every season, and Antetokounmpo and Embiid in four each, these three players accounted for four of the 6 MVP seasons. Four of the seven are from the hub bigs category i.e. Jokić, Antetokounmpo, Embiid, Wembanyama and the other three Gilgeous-Alexander, Dončić, Leonard are on-ball creators, so both star roles produce the very top tier. These 21 seasons include 14 of the 18 actual top-3 finishes. One of the seasons the model rated highly but voters did not is Embiid in 2023-24, an elite season cut to 39 games, which made it ineligible. That is the model's main blind spot, because the 65-game rule had existed for only a few seasons of training data.
+
+## What this means
+
+**For team executives.** "Superstar" is not a type of player you can scout for by narrowing it down to one particular style; it is a season in which a player carries a creator or hub role *and* produces, wins and stays healthy. When paying for a star, look at all four. A player who takes on a superstar's role on a losing team, or who regularly misses 20 games, is not yet producing superstar seasons in the eyes of voters.
+
+**For player health and contract planning.** The 65-game rule ties awards to availability, and major awards feed into contract eligibility (for example, the largest "supermax" extensions require an MVP award, a Defensive Player of the Year award or an All-NBA selection). Managing a star's workload is now a trade-off between rest and eligibility, and teams should plan the regular season around the 65-game line, not only around the playoffs.
+
+**For media, marketing and the league.** The data support a small headline number. If you want to market "the superstars", the honest list in any given season is about **three to five players**, with a wider group of about a dozen in the conversation. Building campaigns and national TV slots around a much longer list stretches the word.
+
+**For fans and analysts.** Arguments about whether someone is a "superstar" often become circular conversations that end up going nowhere because there is no fine line to find. A more useful question is *where on the slope* a player sits: in the conversation, a near-certain vote-getter, or one of the two or three who stand apart.
+
+## Limits of this analysis
+
+* **MVP voting is one definition of greatness.** It rewards regular-season value and players on winning teams. Playoff performance, defence-first stars and long-term careers are not measured directly.
+* **Six seasons is a short window.** There were only 18 top-3 finishes, so small differences (one or two correct picks) should not be over-read. A few number of players dominated this era, so to expand the analysis, more years of data needs to be considered.
+* **The models describe what voters reward, not what causes winning.** Team success and overall production are things voters see too, so the models learn their preferences. This begs the question of whether a good player on a bad team should also be considered a superstar by the standards that the MVP voting system sets.
+* **The 65-game rule has existed for only three of the six seasons**, so its full effect is still being learned.
+
+## Conclusion
+
+There is not a clean, separate class of superstars in the NBA. During this 6 year span, stars are the extreme end of two roles, the on-ball creator and the hub big man, and what lifts a player from that role into a superstar season is production, winning and availability. Counted with a model that predicts MVP voting well on seasons it has never seen, the league has **about a dozen players in the conversation each year, about five near-certain vote-getters, and about three who stand clearly apart**. Over the last six seasons, that top tier has belonged to just seven players.
+
+A natural next step is to apply the same approach to playoff performance and to All-NBA voting, to see whether the shape of stardom (a smooth slope with a small peak) holds under other definitions of greatness.

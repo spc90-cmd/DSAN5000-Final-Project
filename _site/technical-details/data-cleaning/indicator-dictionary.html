@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>indicator-dictionary – How Many Superstars Are There in the NBA?</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../assets/gu-logo.png" rel="icon" type="image/png">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-158031087360bce0ff56dc785ce39e06.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+</head>
+
+<body class="nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">How Many Superstars Are There in the NBA?</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../report/report.html"> 
+<span class="menu-text">Report</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-technical-details" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Technical details</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-technical-details">    
+        <li>
+    <a class="dropdown-item" href="../../technical-details/data-collection/main.html">
+ <span class="dropdown-text">Data-collection</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../technical-details/data-cleaning/main.html">
+ <span class="dropdown-text">Data-cleaning</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../technical-details/eda/main.html">
+ <span class="dropdown-text">Exploratory Data Analysis</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../technical-details/unsupervised-learning/main.html">
+ <span class="dropdown-text">Unsupervised Learning</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../technical-details/supervised-learning/main.html">
+ <span class="dropdown-text">Supervised Learning</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../technical-details/progress-log.html">
+ <span class="dropdown-text">Progress Log</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../technical-details/llm-usage-log.html">
+ <span class="dropdown-text">LLM usage Log</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#indicator-dictionary" id="toc-indicator-dictionary" class="nav-link active" data-scroll-target="#indicator-dictionary">Indicator dictionary</a>
+  <ul class="collapse">
+  <li><a href="#selected-indicators-18" id="toc-selected-indicators-18" class="nav-link" data-scroll-target="#selected-indicators-18">Selected indicators (18)</a>
+  <ul class="collapse">
+  <li><a href="#shot-creation" id="toc-shot-creation" class="nav-link" data-scroll-target="#shot-creation">Shot creation</a></li>
+  <li><a href="#shot-profile" id="toc-shot-profile" class="nav-link" data-scroll-target="#shot-profile">Shot profile</a></li>
+  <li><a href="#playmaking" id="toc-playmaking" class="nav-link" data-scroll-target="#playmaking">Playmaking</a></li>
+  <li><a href="#rim-attack-and-interior" id="toc-rim-attack-and-interior" class="nav-link" data-scroll-target="#rim-attack-and-interior">Rim attack and interior</a></li>
+  <li><a href="#defense" id="toc-defense" class="nav-link" data-scroll-target="#defense">Defense</a></li>
+  <li><a href="#activity" id="toc-activity" class="nav-link" data-scroll-target="#activity">Activity</a></li>
+  </ul></li>
+  <li><a href="#candidates-not-selected-12" id="toc-candidates-not-selected-12" class="nav-link" data-scroll-target="#candidates-not-selected-12">Candidates not selected (12)</a>
+  <ul class="collapse">
+  <li><a href="#shot-creation-1" id="toc-shot-creation-1" class="nav-link" data-scroll-target="#shot-creation-1">Shot creation</a></li>
+  <li><a href="#shot-profile-1" id="toc-shot-profile-1" class="nav-link" data-scroll-target="#shot-profile-1">Shot profile</a></li>
+  <li><a href="#playmaking-1" id="toc-playmaking-1" class="nav-link" data-scroll-target="#playmaking-1">Playmaking</a></li>
+  <li><a href="#rim-attack-and-interior-1" id="toc-rim-attack-and-interior-1" class="nav-link" data-scroll-target="#rim-attack-and-interior-1">Rim attack and interior</a></li>
+  <li><a href="#defense-1" id="toc-defense-1" class="nav-link" data-scroll-target="#defense-1">Defense</a></li>
+  <li><a href="#activity-1" id="toc-activity-1" class="nav-link" data-scroll-target="#activity-1">Activity</a></li>
+  </ul></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block"></header>
+
+
+
+
+<section id="indicator-dictionary" class="level1">
+<h1>Indicator dictionary</h1>
+<p>The 30 candidate skill indicators considered on the <a href="../../technical-details/data-cleaning/main.html">Data cleaning</a> page, grouped by skill area. 18 were selected for the analysis; the other 12 are kept in the cleaned data with a <code>cand_</code> prefix for robustness checks. Every indicator is a rate or a share, so it describes <em>how</em> a player plays rather than <em>how much</em>.</p>
+<p>Source abbreviations: <strong>Adv</strong> = advanced box score, <strong>Base100</strong> = per-100-possession box score, <strong>BaseTot</strong> = season totals, <strong>Scoring</strong> = scoring breakdown, <strong>Zones</strong> = shot locations, <strong>PT</strong> = player tracking, <strong>Hustle</strong> = hustle stats, <strong>Syn</strong> = Synergy play types, <strong>PtDef</strong> = defended field-goal percentage. <code>POSS</code> is the player’s own possessions.</p>
+<section id="selected-indicators-18" class="level2">
+<h2 class="anchored" data-anchor-id="selected-indicators-18">Selected indicators (18)</h2>
+<section id="shot-creation" class="level3">
+<h3 class="anchored" data-anchor-id="shot-creation">Shot creation</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Indicator</th>
+<th>Source and formula</th>
+<th>Why it is in</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>usg_pct</code></td>
+<td>Adv USG_PCT</td>
+<td>Share of team plays a player ends while on court. The standard measure of offensive load, and the clearest sign of a primary option.</td>
+</tr>
+<tr class="even">
+<td><code>uast_fgm_share</code></td>
+<td>Scoring PCT_UAST_FGM</td>
+<td>Share of made shots that were not assisted. Separates players who create their own shot from finishers who are set up by others.</td>
+</tr>
+<tr class="odd">
+<td><code>pullup_fga_100</code></td>
+<td>PT:PullUpShot PULL_UP_FGA / POSS x 100</td>
+<td>Pull-up attempts per 100 possessions. Direct tracking of shooting off the dribble, the core self-creation skill.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="shot-profile" class="level3">
+<h3 class="anchored" data-anchor-id="shot-profile">Shot profile</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Indicator</th>
+<th>Source and formula</th>
+<th>Why it is in</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>rim_fga_share</code></td>
+<td>Zones Restricted Area FGA / zone FGA</td>
+<td>Share of attempts in the restricted area. Captures how much of a player’s diet is at the rim.</td>
+</tr>
+<tr class="even">
+<td><code>mid_fga_share</code></td>
+<td>Zones Mid-Range FGA / zone FGA</td>
+<td>Share of attempts from mid-range. The shot modern offenses avoid, so it marks a distinct scoring style. Least correlated with the other shot-profile shares.</td>
+</tr>
+<tr class="odd">
+<td><code>fg3a_rate</code></td>
+<td>BaseTot FG3A / FGA</td>
+<td>Three-point attempts per field-goal attempt. The main axis of modern shot selection. Kept over catch-and-shoot share (r = 0.87), which is a narrower slice of the same thing.</td>
+</tr>
+<tr class="even">
+<td><code>ft_rate</code></td>
+<td>BaseTot FTA / FGA</td>
+<td>Free-throw attempts per field-goal attempt. Measures drawing contact, a skill the shot-location shares miss. Low correlation with everything else.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="playmaking" class="level3">
+<h3 class="anchored" data-anchor-id="playmaking">Playmaking</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Indicator</th>
+<th>Source and formula</th>
+<th>Why it is in</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ast_pct</code></td>
+<td>Adv AST_PCT</td>
+<td>Share of teammates’ made shots a player assisted while on court. The standard playmaking rate. Kept over potential assists (r = 0.97) because it is the better-known measure and the two are nearly identical.</td>
+</tr>
+<tr class="even">
+<td><code>tov_pct</code></td>
+<td>Adv TM_TOV_PCT</td>
+<td>Turnovers per 100 plays. Ball security, the cost side of playmaking. Almost uncorrelated with the other indicators, so it adds new information.</td>
+</tr>
+<tr class="odd">
+<td><code>frontcourt_touches_100</code></td>
+<td>PT:Possessions FRONT_CT_TOUCHES / POSS x 100</td>
+<td>Front-court touches per 100 possessions. How often the offense runs through a player, separate from how often they shoot (r = 0.58 with usage).</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="rim-attack-and-interior" class="level3">
+<h3 class="anchored" data-anchor-id="rim-attack-and-interior">Rim attack and interior</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Indicator</th>
+<th>Source and formula</th>
+<th>Why it is in</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>drives_100</code></td>
+<td>PT:Drives DRIVES / POSS x 100</td>
+<td>Drives per 100 possessions. Direct tracking of attacking the basket off the dribble.</td>
+</tr>
+<tr class="even">
+<td><code>paint_post_touches_100</code></td>
+<td>PT:Possessions (PAINT + POST)_TOUCHES / POSS x 100</td>
+<td>Paint plus post touches per 100 possessions. Interior presence, the NBA counterpart of the paper’s penalty-area presence. Kept over offensive rebound % (r = 0.86) because it covers the whole interior game, not only putbacks.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="defense" class="level3">
+<h3 class="anchored" data-anchor-id="defense">Defense</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Indicator</th>
+<th>Source and formula</th>
+<th>Why it is in</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>stl_100</code></td>
+<td>Base100 STL</td>
+<td>Steals per 100 possessions. Perimeter disruption. Kept over deflections (r = 0.88) because it has the longer, cleaner record.</td>
+</tr>
+<tr class="even">
+<td><code>blk_100</code></td>
+<td>Base100 BLK</td>
+<td>Blocks per 100 possessions. Rim protection. Kept over rim shots defended and contests, which correlate with it and with each other (r = 0.87).</td>
+</tr>
+<tr class="odd">
+<td><code>dreb_pct</code></td>
+<td>Adv DREB_PCT</td>
+<td>Share of available defensive rebounds a player grabs. Finishing the defensive possession, a different big-man skill from shot blocking (r &lt; 0.75).</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="activity" class="level3">
+<h3 class="anchored" data-anchor-id="activity">Activity</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Indicator</th>
+<th>Source and formula</th>
+<th>Why it is in</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>avg_speed</code></td>
+<td>PT:SpeedDistance AVG_SPEED</td>
+<td>Average speed on court. The only pure movement measure, and nearly independent of everything else.</td>
+</tr>
+<tr class="even">
+<td><code>box_outs_100</code></td>
+<td>Hustle BOX_OUTS / POSS x 100</td>
+<td>Box-outs per 100 possessions. The physical, off-ball work that rebound totals miss. Kept over screen assists (r = 0.86) and roll/cut frequency because it is less tied to one offensive role.</td>
+</tr>
+<tr class="odd">
+<td><code>loose_balls_100</code></td>
+<td>Hustle LOOSE_BALLS_RECOVERED / POSS x 100</td>
+<td>Loose balls recovered per 100 possessions. Effort plays. Nearly uncorrelated with the other indicators.</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="candidates-not-selected-12" class="level2">
+<h2 class="anchored" data-anchor-id="candidates-not-selected-12">Candidates not selected (12)</h2>
+<section id="shot-creation-1" class="level3">
+<h3 class="anchored" data-anchor-id="shot-creation-1">Shot creation</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Indicator</th>
+<th>Source and formula</th>
+<th>Why it is out</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>iso_pnr_freq</code> (column <code>cand_iso_pnr_freq</code>)</td>
+<td>Syn Isolation + PRBallHandler POSS / all Synergy POSS</td>
+<td>r = 0.82 with unassisted share and 0.79 with pull-ups, so it repeats shot creation. Also 0 by construction for the few players with no Synergy rows.</td>
+</tr>
+<tr class="even">
+<td><code>dribbles_per_touch</code> (column <code>cand_dribbles_per_touch</code>)</td>
+<td>PT:Possessions AVG_DRIB_PER_TOUCH</td>
+<td>r = 0.92 with isolation and P&amp;R frequency, and above 0.8 with unassisted share, drives and potential assists. It mostly measures the same ball-handler role.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="shot-profile-1" class="level3">
+<h3 class="anchored" data-anchor-id="shot-profile-1">Shot profile</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Indicator</th>
+<th>Source and formula</th>
+<th>Why it is out</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>corner3_share</code> (column <code>cand_corner3_share</code>)</td>
+<td>Zones (Left + Right Corner 3) FGA / FG3A</td>
+<td>it describes where a player shoots threes, not how many, and is undefined for the 48 player-seasons with no three-point attempts.</td>
+</tr>
+<tr class="even">
+<td><code>catch_shoot_fga_share</code> (column <code>cand_catch_shoot_fga_share</code>)</td>
+<td>PT:CatchShoot CATCH_SHOOT_FGA / FGA</td>
+<td>r = 0.87 with three-point rate.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="playmaking-1" class="level3">
+<h3 class="anchored" data-anchor-id="playmaking-1">Playmaking</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Indicator</th>
+<th>Source and formula</th>
+<th>Why it is out</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>potential_ast_100</code> (column <code>cand_potential_ast_100</code>)</td>
+<td>PT:Passing POTENTIAL_AST / POSS x 100</td>
+<td>r = 0.97 with assist %.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="rim-attack-and-interior-1" class="level3">
+<h3 class="anchored" data-anchor-id="rim-attack-and-interior-1">Rim attack and interior</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Indicator</th>
+<th>Source and formula</th>
+<th>Why it is out</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>roll_cut_putback_freq</code> (column <code>cand_roll_cut_putback_freq</code>)</td>
+<td>Syn PRRollman + Cut + OffRebound POSS / all Synergy POSS</td>
+<td>r = 0.87 with both offensive rebound % and screen assists, so it repeats interior and activity information.</td>
+</tr>
+<tr class="even">
+<td><code>oreb_pct</code> (column <code>cand_oreb_pct</code>)</td>
+<td>Adv OREB_PCT</td>
+<td>r = 0.86 with paint and post touches and 0.82 with rim share. It had the higher average correlation with the other selected indicators, so it was the one to go.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="defense-1" class="level3">
+<h3 class="anchored" data-anchor-id="defense-1">Defense</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Indicator</th>
+<th>Source and formula</th>
+<th>Why it is out</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>rim_def_fga_100</code> (column <code>cand_rim_def_fga_100</code>)</td>
+<td>PT:Defense DEF_RIM_FGA / POSS x 100</td>
+<td>r = 0.87 with contests and 0.77 with blocks.</td>
+</tr>
+<tr class="even">
+<td><code>deflections_100</code> (column <code>cand_deflections_100</code>)</td>
+<td>Hustle DEFLECTIONS / POSS x 100</td>
+<td>r = 0.88 with steals.</td>
+</tr>
+<tr class="odd">
+<td><code>contests_100</code> (column <code>cand_contests_100</code>)</td>
+<td>Hustle CONTESTED_SHOTS / POSS x 100</td>
+<td>r = 0.87 with rim shots defended and about 0.77 with blocks and box-outs, so it adds little once those are in.</td>
+</tr>
+<tr class="even">
+<td><code>dfg_pct_diff</code> (column <code>cand_dfg_pct_diff</code>)</td>
+<td>PtDef PCT_PLUSMINUS</td>
+<td>defended FG% vs.&nbsp;expected is very noisy from year to year and is closer to a defensive outcome than a style.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="activity-1" class="level3">
+<h3 class="anchored" data-anchor-id="activity-1">Activity</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Indicator</th>
+<th>Source and formula</th>
+<th>Why it is out</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>screen_assists_100</code> (column <code>cand_screen_assists_100</code>)</td>
+<td>Hustle SCREEN_ASSISTS / POSS x 100</td>
+<td>r = 0.86 with box-outs and 0.87 with roll/cut frequency.</td>
+</tr>
+</tbody>
+</table>
+
+
+</section>
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

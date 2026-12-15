@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>How Many Superstars Are There in the NBA?</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../assets/gu-logo.png" rel="icon" type="image/png">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-158031087360bce0ff56dc785ce39e06.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+
+
+</head>
+
+<body class="nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">How Many Superstars Are There in the NBA?</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="../report/report.html" aria-current="page"> 
+<span class="menu-text">Report</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-technical-details" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Technical details</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-technical-details">    
+        <li>
+    <a class="dropdown-item" href="../technical-details/data-collection/main.html">
+ <span class="dropdown-text">Data-collection</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../technical-details/data-cleaning/main.html">
+ <span class="dropdown-text">Data-cleaning</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../technical-details/eda/main.html">
+ <span class="dropdown-text">Exploratory Data Analysis</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../technical-details/unsupervised-learning/main.html">
+ <span class="dropdown-text">Unsupervised Learning</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../technical-details/supervised-learning/main.html">
+ <span class="dropdown-text">Supervised Learning</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../technical-details/progress-log.html">
+ <span class="dropdown-text">Progress Log</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../technical-details/llm-usage-log.html">
+ <span class="dropdown-text">LLM usage Log</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#the-short-answer" id="toc-the-short-answer" class="nav-link active" data-scroll-target="#the-short-answer">The short answer</a></li>
+  <li><a href="#how-many-superstars-it-depends-how-strict-you-are-but-there-is-a-clear-shape" id="toc-how-many-superstars-it-depends-how-strict-you-are-but-there-is-a-clear-shape" class="nav-link" data-scroll-target="#how-many-superstars-it-depends-how-strict-you-are-but-there-is-a-clear-shape">How many superstars? It depends how strict you are, but there is a clear shape</a></li>
+  <li><a href="#what-was-done-in-plain-terms" id="toc-what-was-done-in-plain-terms" class="nav-link" data-scroll-target="#what-was-done-in-plain-terms">What was done, in plain terms</a></li>
+  <li><a href="#the-stage-a-few-names-dominate-the-mvp-race" id="toc-the-stage-a-few-names-dominate-the-mvp-race" class="nav-link" data-scroll-target="#the-stage-a-few-names-dominate-the-mvp-race">The stage: a few names dominate the MVP race</a></li>
+  <li><a href="#finding-1-superstars-are-not-a-different-kind-of-player" id="toc-finding-1-superstars-are-not-a-different-kind-of-player" class="nav-link" data-scroll-target="#finding-1-superstars-are-not-a-different-kind-of-player">Finding 1: superstars are not a different <em>kind</em> of player</a></li>
+  <li><a href="#finding-2-what-turns-a-star-role-into-a-star-season" id="toc-finding-2-what-turns-a-star-role-into-a-star-season" class="nav-link" data-scroll-target="#finding-2-what-turns-a-star-role-into-a-star-season">Finding 2: what turns a star <em>role</em> into a star <em>season</em></a></li>
+  <li><a href="#finding-3-mvp-voting-is-surprisingly-predictable" id="toc-finding-3-mvp-voting-is-surprisingly-predictable" class="nav-link" data-scroll-target="#finding-3-mvp-voting-is-surprisingly-predictable">Finding 3: MVP voting is surprisingly predictable</a></li>
+  <li><a href="#finding-4-so-how-many-superstars-are-there" id="toc-finding-4-so-how-many-superstars-are-there" class="nav-link" data-scroll-target="#finding-4-so-how-many-superstars-are-there">Finding 4: so how many superstars are there?</a></li>
+  <li><a href="#what-this-means" id="toc-what-this-means" class="nav-link" data-scroll-target="#what-this-means">What this means</a></li>
+  <li><a href="#limits-of-this-analysis" id="toc-limits-of-this-analysis" class="nav-link" data-scroll-target="#limits-of-this-analysis">Limits of this analysis</a></li>
+  <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">Conclusion</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">How Many Superstars Are There in the NBA?</h1>
+<p class="subtitle lead">What six seasons of player data and MVP voting say about NBA Stardom</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="the-short-answer" class="level2">
+<h2 class="anchored" data-anchor-id="the-short-answer">The short answer</h2>
+<p>Superstardom in the NBA is a status that rarely appears well defined in the media. NBA analysts get paid millions of dollars to sit and scrutinize which players are and are not superstars, and will still come to a different conclusion than millions of fans that are watching. The word is used to describe Unanimous MVPs as well as the best player on a fringe playoff team. Despite its ambiguity, the term holds weight: the label shapes <strong>max contracts, trade prices, marketing budgets and TV schedules</strong> and teams spend hundreds of millions of dollars on the mere beliefe that a player is, or will become, a <strong>Superstar</strong>.</p>
+<p>My project looked at every NBA player who played at least 400 minutes in the six seasons from <strong>2020-21 to 2025-26</strong> (2,357 player-seasons) and asked the question, <em>“How many Superstars are there?”</em> with data instead of opinion. I used the clearest public verdict on who is elite, <strong>MVP voting</strong>, as the yardstick. The answer has three layers:</p>
+</section>
+<section id="how-many-superstars-it-depends-how-strict-you-are-but-there-is-a-clear-shape" class="level2">
+<h2 class="anchored" data-anchor-id="how-many-superstars-it-depends-how-strict-you-are-but-there-is-a-clear-shape">How many superstars? It depends how strict you are, but there is a clear shape</h2>
+<ul>
+<li><strong>About 10 to 12 players per season are “in the conversation”</strong>: they play the kind of role and produce the kind of season that gets MVP votes.</li>
+<li><strong>About 5 per season are near-certain</strong> to receive votes.</li>
+<li><strong>About 3 per season are clearly in a class of their own.</strong> :::</li>
+</ul>
+<p>There is <strong>no natural cutoff</strong> between superstars and very good players. Stardom is like a cone of light on a dark night, it is not clear where light cuts to dark, but at some point it does. This report explains how we found our starts, and what it means for the people who make decisions about the stars of the NBA.</p>
+</section>
+<section id="what-was-done-in-plain-terms" class="level2">
+<h2 class="anchored" data-anchor-id="what-was-done-in-plain-terms">What was done, in plain terms</h2>
+<p>I never asked the data “who is the best?”, instead I asked two simpler questions and compared the answers:</p>
+<ol type="1">
+<li><strong>Do superstars <em>play</em> differently?</strong> Players were described by 18 measures of <em>how</em> they play: how much of the offence runs through them, where they shoot from, how they pass, defend and move. Then, an algorithm grouped similar players together <strong>without telling it who got MVP votes</strong>. If superstars are truly a breed of their own, they should show up as a unique group.</li>
+<li><strong>Can we predict who voters will pick?</strong> We trained models on five seasons of data and asked them to predict the MVP voting of the <strong>sixth season, which they had never seen</strong>. We did this six times, once for each season. If the predictions are accurate, the models will have highlighted that they learned what separates the elites from everyone else.</li>
+</ol>
+<p>The full methods, with all the checks, are on the technical pages: <a href="../technical-details/eda/main.html">EDA</a>, <a href="../technical-details/unsupervised-learning/main.html">Unsupervised Learning</a> and <a href="../technical-details/supervised-learning/main.html">Supervised Learning</a>.</p>
+</section>
+<section id="the-stage-a-few-names-dominate-the-mvp-race" class="level2">
+<h2 class="anchored" data-anchor-id="the-stage-a-few-names-dominate-the-mvp-race">The stage: a few names dominate the MVP race</h2>
+<p>Before looking at any model, I think that it would help to see how concentrated the MVP race has been over the last 6 years. Looking at the chart below, we can see that only 7 players have received a top 3 MVP nod in the last 6 seasons. The NBA MVP has not seen a lot of parity in either its races or winners, as we can see that Jokić, Embiid and Antetokounmpo took 12 of the 18 spots. For each year, the darker the square, the higher the concentration of votes that went to that player (a unanimous MVP would be 100%).</p>
+<div id="cell-fig-ballots" class="cell" data-execution_count="2">
+<div class="cell-output cell-output-display">
+<div id="fig-ballots" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ballots-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="report_files/figure-html/fig-ballots-output-1.png" width="813" height="462" class="figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ballots-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: MVP vote share of every player with at least one top-3 finish, 2020-21 to 2025-26. Darker = more of the vote. Numbers are the player’s finish in that season.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="finding-1-superstars-are-not-a-different-kind-of-player" class="level2">
+<h2 class="anchored" data-anchor-id="finding-1-superstars-are-not-a-different-kind-of-player">Finding 1: superstars are not a different <em>kind</em> of player</h2>
+<p>When we grouped players by playing style alone, the algorithm found <strong>seven player types</strong>: on-ball creators, secondary guards, spot-up shooters, perimeter defenders, role forwards, rim-running centres and “hub” big men who run the offence from the post or the elbow.</p>
+<p>There was no 8th category called superstar, or elite player, showing that elite player-seasons do not necessarily look the same. The map below places every player-season so that players with similar styles sit close together. If superstars were truly a separate kind of player, we would see the “superstars” sitting together on an island, instead they sit at the outer edges of two distinct crowded regions.</p>
+<div id="cell-fig-style-map" class="cell" data-execution_count="3">
+<div class="cell-output cell-output-display">
+<div id="fig-style-map" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-style-map-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="report_files/figure-html/fig-style-map-output-1.png" width="813" height="648" class="figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-style-map-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: Style map of all 2,357 player-seasons. Players who play alike sit close together. Colours mark the two player types that produce MVP candidates; black outlines mark seasons that received MVP votes, and stars mark top-3 finishes.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>How to read it:</strong> the blue region is guards and wings who create their own shot and run the offence, this cluster contains players like Dončić, Gilgeous-Alexander, Brunson. The orange region is big men who act as the team’s central hub, players like Jokić, Embiid, Antetokounmpo. The MVP seasons sit at the far edges of those regions, where the role is at its most extreme, but there are always ordinary starters right next to them.</p>
+<p>This is what gave us our first conclusion: stars are the <strong>most extreme version of a common role</strong>, not a separate species.</p>
+<p>That still tells us something useful. Almost every MVP candidate comes from just those two roles:</p>
+<div id="cell-fig-roles" class="cell" data-execution_count="4">
+<div class="cell-output cell-output-display">
+<div id="fig-roles" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-roles-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="report_files/figure-html/fig-roles-output-1.png" width="812" height="406" class="figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-roles-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: Share of all player-seasons in each player type (grey) against its share of the 69 seasons that received MVP votes (colour). Two types hold 21% of the league but 66 of 69 vote-getting seasons and all 18 top-3 finishes.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The fact that Spot-up shooters, secondary guards and role forwards together make up more than half of the league yet received <strong>zero</strong> MVP votes in six seasons tells us a simple lesson: <strong>in order to be a superstar, the team has to run through you.</strong> But having this role on a team is not enough by itself to deem one to be a superstar. The two roles in which stars appeared had 492 player-seasons, though roughly one in seven received a single vote. There must be something more to the mix.</p>
+</section>
+<section id="finding-2-what-turns-a-star-role-into-a-star-season" class="level2">
+<h2 class="anchored" data-anchor-id="finding-2-what-turns-a-star-role-into-a-star-season">Finding 2: what turns a star <em>role</em> into a star <em>season</em></h2>
+<p>Next, the players were analyzed with the following additional information: a player’s <strong>availability</strong>, how much that player’s <strong>team won</strong>, and how <strong>productive</strong> the player was. Adding this information led to the predictions becoming increasingly more accurate. The followingchart below shows us why, using the 20 heaviest-usage players in the two star roles each season. These are all players whose teams run the offence through them, so style is roughly held constant.</p>
+<div id="cell-fig-drivers" class="cell" data-execution_count="5">
+<div class="cell-output cell-output-display">
+<div id="fig-drivers" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-drivers-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="report_files/figure-html/fig-drivers-output-1.png" width="868" height="361" class="figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-drivers-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4: Among the 20 heaviest-usage players in the two star roles each season (118 player-seasons), the share who received any MVP votes, by games played (left) and by their team’s winning percentage in the games they played (right).
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Two things stand out:</p>
+<ul>
+<li><strong>Availability is now part of being a superstar.</strong> Since 2023-24, the league has implemented a <strong>65-game rule</strong> that mandates that players who do not play 20+ minutes in more than 17 games are ineligible for MVP and the other major awards. Though even before the implementation of this rule, voters punished missed time. Of the high-usage stars who played 55 games or fewer, only <strong>7%</strong> got votes; of those who played 65 or more, <strong>67%</strong> did. Joel Embiid is the clearest case: MVP in 2022-23, then no votes at all in the next three seasons, largely do to his on-court availability as he only played 39, 19 and 38 games in each season respectively.</li>
+<li><strong>Winning matters as much as playing well.</strong> A heavy-usage player on a team in the bottom third of this group got votes only <strong>10%</strong> of the time, against <strong>69%</strong> on the best teams. Voters reward the player who carries a <em>winning</em> team.</li>
+</ul>
+<p>Put together: <strong>style gets a player into the conversation but production, winning and staying on the court decide who stays in it.</strong></p>
+</section>
+<section id="finding-3-mvp-voting-is-surprisingly-predictable" class="level2">
+<h2 class="anchored" data-anchor-id="finding-3-mvp-voting-is-surprisingly-predictable">Finding 3: MVP voting is surprisingly predictable</h2>
+<p>Our best model learned from five seasons and predicted the sixth, without ever seeing that season’s votes. It did this for each of the six seasons in turn.</p>
+<div id="cell-fig-predicted" class="cell" data-execution_count="6">
+<div class="cell-output cell-output-display">
+<div id="fig-predicted" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-predicted-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="report_files/figure-html/fig-predicted-output-1.png" width="702" height="592" class="figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-predicted-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5: Predicted against actual share of the MVP vote for every player-season that received votes or was predicted to. Each prediction was made without seeing that season’s voting. Points on the dashed line are perfect predictions; orange points are the six actual MVPs (listed in the table below).
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell" data-execution_count="7">
+<div id="tbl-picks" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="7">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-picks-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Model’s pick against the actual MVP, season by season.
+</figcaption>
+<div aria-describedby="tbl-picks-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output cell-output-display" data-execution_count="7">
+<style type="text/css">
+</style>
+
+<table id="T_9fed3" class="cell caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th id="T_9fed3_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">Season</th>
+<th id="T_9fed3_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">Actual MVP</th>
+<th id="T_9fed3_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">Model's pick</th>
+<th id="T_9fed3_level0_col3" class="col_heading level0 col3" data-quarto-table-cell-role="th">Correct?</th>
+<th id="T_9fed3_level0_col4" class="col_heading level0 col4" data-quarto-table-cell-role="th">Top-3 finishers found</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td id="T_9fed3_row0_col0" class="data row0 col0">2020-21</td>
+<td id="T_9fed3_row0_col1" class="data row0 col1">Nikola Jokić</td>
+<td id="T_9fed3_row0_col2" class="data row0 col2">Joel Embiid</td>
+<td id="T_9fed3_row0_col3" class="data row0 col3">No</td>
+<td id="T_9fed3_row0_col4" class="data row0 col4">2 of 3</td>
+</tr>
+<tr class="even">
+<td id="T_9fed3_row1_col0" class="data row1 col0">2021-22</td>
+<td id="T_9fed3_row1_col1" class="data row1 col1">Nikola Jokić</td>
+<td id="T_9fed3_row1_col2" class="data row1 col2">Nikola Jokić</td>
+<td id="T_9fed3_row1_col3" class="data row1 col3">Yes</td>
+<td id="T_9fed3_row1_col4" class="data row1 col4">3 of 3</td>
+</tr>
+<tr class="odd">
+<td id="T_9fed3_row2_col0" class="data row2 col0">2022-23</td>
+<td id="T_9fed3_row2_col1" class="data row2 col1">Joel Embiid</td>
+<td id="T_9fed3_row2_col2" class="data row2 col2">Luka Dončić</td>
+<td id="T_9fed3_row2_col3" class="data row2 col3">No</td>
+<td id="T_9fed3_row2_col4" class="data row2 col4">2 of 3</td>
+</tr>
+<tr class="even">
+<td id="T_9fed3_row3_col0" class="data row3 col0">2023-24</td>
+<td id="T_9fed3_row3_col1" class="data row3 col1">Nikola Jokić</td>
+<td id="T_9fed3_row3_col2" class="data row3 col2">Nikola Jokić</td>
+<td id="T_9fed3_row3_col3" class="data row3 col3">Yes</td>
+<td id="T_9fed3_row3_col4" class="data row3 col4">2 of 3</td>
+</tr>
+<tr class="odd">
+<td id="T_9fed3_row4_col0" class="data row4 col0">2024-25</td>
+<td id="T_9fed3_row4_col1" class="data row4 col1">Shai Gilgeous-Alexander</td>
+<td id="T_9fed3_row4_col2" class="data row4 col2">Shai Gilgeous-Alexander</td>
+<td id="T_9fed3_row4_col3" class="data row4 col3">Yes</td>
+<td id="T_9fed3_row4_col4" class="data row4 col4">3 of 3</td>
+</tr>
+<tr class="even">
+<td id="T_9fed3_row5_col0" class="data row5 col0">2025-26</td>
+<td id="T_9fed3_row5_col1" class="data row5 col1">Shai Gilgeous-Alexander</td>
+<td id="T_9fed3_row5_col2" class="data row5 col2">Victor Wembanyama</td>
+<td id="T_9fed3_row5_col3" class="data row5 col3">No</td>
+<td id="T_9fed3_row5_col4" class="data row5 col4">3 of 3</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>In plain numbers:</p>
+<ul>
+<li>The model was able to <strong>correctly name the actual MVP in 3 of 6 seasons</strong>. Two of the guesses it missedz were close races among the top three (it picked Embiid over Jokić in 2020-21, and Wembanyama over Gilgeous-Alexander in 2025-26). The clear miss was 2022-23, when it picked Luka Dončić, who had a huge statistical season but finished 8th on a Dallas team that missed the playoffs, once again highlighting how important it is for MVPs to be on winning teams.</li>
+<li>The model was able to <strong>find 15 of the 18 top-3 finishers</strong> among its three highest predictions each season.</li>
+<li>The model explained about <strong>68% of the variation</strong> in vote share across all players.</li>
+<li>The predictions are relatively cautious when it comes to guessing most winners. This is largely because the model handed MVP votes out more evenly than real voters, as real voters sometimes hand out votes only to top contenders.</li>
+</ul>
+<p>Because the model gets the elite right on seasons it has never seen, its predictions are a fair, consistent way to measure <em>how</em> elite each player was, instead of relying on the single ranking of one ballot.</p>
+</section>
+<section id="finding-4-so-how-many-superstars-are-there" class="level2">
+<h2 class="anchored" data-anchor-id="finding-4-so-how-many-superstars-are-there">Finding 4: so how many superstars are there?</h2>
+<p>For every player-season, the model gives two chances: the chance of <strong>receiving any MVP votes</strong>, and the chance of <strong>finishing in the top three</strong>. If superstars were a clearly separate group, we would see a few players near 100% and then a sharp drop. The chart below shows what actually happens.</p>
+<div id="cell-fig-curves" class="cell" data-execution_count="8">
+<div class="cell-output cell-output-display">
+<div id="fig-curves" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-curves-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="report_files/figure-html/fig-curves-output-1.png" width="923" height="384" class="figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-curves-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6: Each line is one season, with that season’s players sorted from most to least likely. Left: the chance of receiving any MVP votes falls gradually over the top 10 to 15 players, with no common break point. Right: the chance of a top-3 finish drops sharply after the top two or three players.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The left graph is the main evidence that <strong>there is no clean cutoff</strong>: the chance of getting MVP votes move at a gradual descent, and the number of players that have over a 50% shot at getting a vote varies from 6-14 throughout the years, highlighting any cutoff would be arbitrary. The right panel shows the one place where there <em>is</em> a gap: there is a very large leap that happens in, each season 2-3 players have a mucher higher chance of finishing top-3 in the model than anyone else.</p>
+<p>Turning these chances into counts gives the three layers from the start of this report:</p>
+<div id="cell-fig-funnel" class="cell" data-execution_count="9">
+<div class="cell-output cell-output-display">
+<div id="fig-funnel" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-funnel-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="report_files/figure-html/fig-funnel-output-1.png" width="827" height="340" class="figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-funnel-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;7: Three ways of counting superstars, per season. Bars show the six-season average; dots show each season.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li><strong>About 11 or 12 players per season are in the conversation.</strong> The model expects about 11 or 12 players per season to receive at least one vote per year for the MVP, which matches what we saw in real life: over the 6 year span of this study 69 players received a vote which is 11.5.</li>
+<li><strong>About 5 per season are near-certain</strong> to get votes. These are likely the seasons where the star role, production, winning and availability all line up.</li>
+<li><strong>About 3 per season are in a class of their own.</strong> This is the expected number of top-3 finishers that the model came up, and it is where the gap in the right-hand chart appears.</li>
+</ul>
+<p>Finally, if we list every season in which the model gave a player at least a one-in-four chance of a top-3 finish, we get 21 player-seasons (about 3.5 per season) and only <strong>seven different names</strong>:</p>
+<div id="cell-fig-elite" class="cell" data-execution_count="10">
+<div class="cell-output cell-output-display">
+<div id="fig-elite" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-elite-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="report_files/figure-html/fig-elite-output-1.png" width="813" height="340" class="figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-elite-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;8: Every player-season with at least a 25% predicted chance of a top-3 MVP finish. Circle size shows that chance; colour shows the player type. Only seven players ever reached this level.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Jokić is on the list in every season, and Antetokounmpo and Embiid in four each, these three players accounted for four of the 6 MVP seasons. Four of the seven are from the hub bigs category i.e.&nbsp;Jokić, Antetokounmpo, Embiid, Wembanyama and the other three Gilgeous-Alexander, Dončić, Leonard are on-ball creators, so both star roles produce the very top tier. These 21 seasons include 14 of the 18 actual top-3 finishes. One of the seasons the model rated highly but voters did not is Embiid in 2023-24, an elite season cut to 39 games, which made it ineligible. That is the model’s main blind spot, because the 65-game rule had existed for only a few seasons of training data.</p>
+</section>
+<section id="what-this-means" class="level2">
+<h2 class="anchored" data-anchor-id="what-this-means">What this means</h2>
+<p><strong>For team executives.</strong> “Superstar” is not a type of player you can scout for by narrowing it down to one particular style; it is a season in which a player carries a creator or hub role <em>and</em> produces, wins and stays healthy. When paying for a star, look at all four. A player who takes on a superstar’s role on a losing team, or who regularly misses 20 games, is not yet producing superstar seasons in the eyes of voters.</p>
+<p><strong>For player health and contract planning.</strong> The 65-game rule ties awards to availability, and major awards feed into contract eligibility (for example, the largest “supermax” extensions require an MVP award, a Defensive Player of the Year award or an All-NBA selection). Managing a star’s workload is now a trade-off between rest and eligibility, and teams should plan the regular season around the 65-game line, not only around the playoffs.</p>
+<p><strong>For media, marketing and the league.</strong> The data support a small headline number. If you want to market “the superstars”, the honest list in any given season is about <strong>three to five players</strong>, with a wider group of about a dozen in the conversation. Building campaigns and national TV slots around a much longer list stretches the word.</p>
+<p><strong>For fans and analysts.</strong> Arguments about whether someone is a “superstar” often become circular conversations that end up going nowhere because there is no fine line to find. A more useful question is <em>where on the slope</em> a player sits: in the conversation, a near-certain vote-getter, or one of the two or three who stand apart.</p>
+</section>
+<section id="limits-of-this-analysis" class="level2">
+<h2 class="anchored" data-anchor-id="limits-of-this-analysis">Limits of this analysis</h2>
+<ul>
+<li><strong>MVP voting is one definition of greatness.</strong> It rewards regular-season value and players on winning teams. Playoff performance, defence-first stars and long-term careers are not measured directly.</li>
+<li><strong>Six seasons is a short window.</strong> There were only 18 top-3 finishes, so small differences (one or two correct picks) should not be over-read. A few number of players dominated this era, so to expand the analysis, more years of data needs to be considered.</li>
+<li><strong>The models describe what voters reward, not what causes winning.</strong> Team success and overall production are things voters see too, so the models learn their preferences. This begs the question of whether a good player on a bad team should also be considered a superstar by the standards that the MVP voting system sets.</li>
+<li><strong>The 65-game rule has existed for only three of the six seasons</strong>, so its full effect is still being learned.</li>
+</ul>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<p>There is not a clean, separate class of superstars in the NBA. During this 6 year span, stars are the extreme end of two roles, the on-ball creator and the hub big man, and what lifts a player from that role into a superstar season is production, winning and availability. Counted with a model that predicts MVP voting well on seasons it has never seen, the league has <strong>about a dozen players in the conversation each year, about five near-certain vote-getters, and about three who stand clearly apart</strong>. Over the last six seasons, that top tier has belonged to just seven players.</p>
+<p>A natural next step is to apply the same approach to playoff performance and to All-NBA voting, to see whether the shape of stardom (a smooth slope with a small peak) holds under other definitions of greatness.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

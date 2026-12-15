@@ -1,0 +1,22 @@
+# Introduction and motivation
+
+*AI use: the text and analysis in this section were drafted with Claude.*^[8](../../index.qmd#ref-claude_code)^
+
+The project asks **how many superstars there are in the NBA**. To answer it, I need two kinds of information for every player in recent seasons:
+
+1. **How each player plays**: how much of the offence runs through them, where they shoot, how they pass, defend, rebound and move. This is the input for the unsupervised step (skill profiles and clusters) and the feature set for the supervised step.
+2. **An outside judgement of who the best players are**: here, the yearly **MVP voting**. Around 100 media voters rank five players each season, which gives a public, independent label of stardom that the skill profiles can be compared with.
+
+This page collects both, for the six regular seasons from **2020-21 to 2025-26**, and saves them untouched to `data/raw-data/`. Six seasons are enough to see several MVP races (and the same stars across years) while staying in the modern, three-point-heavy era in which player tracking data are available for every season.
+
+**Goals of this page**
+
+* Pull a wide set of player statistics from the official NBA statistics site through an **API** (`nba_api`), covering box-score, advanced, shot-location, player-tracking, play-type and hustle data.
+* Scrape the MVP voting tables from **Basketball-Reference**, because the NBA's API does not publish award voting.
+* Save the data as **pristine raw files**, so that every later step (cleaning, EDA, modelling) can be re-run from the same starting point.
+* Make sure the data support the three modelling targets the project needs. All three come from the voting table and are built on the *Data Cleaning* page:
+  * **Regression:** `award_share`, the share of the maximum possible MVP points a player received (0 to 1, 0 for players without votes);
+  * **Binary classification:** `got_votes`, whether a player appeared on at least one ballot;
+  * **Multiclass classification:** `mvp_tier`, `top3` / `votes` / `none`.
+
+The data are **tabular** (one row per player per season), as the course recommends. Although there are six seasons, the analysis treats each player-season as one observation and does not model them as a time series.

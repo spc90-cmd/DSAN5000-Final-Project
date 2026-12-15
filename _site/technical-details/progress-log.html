@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Progress log – How Many Superstars Are There in the NBA?</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../assets/gu-logo.png" rel="icon" type="image/png">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-158031087360bce0ff56dc785ce39e06.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+</head>
+
+<body class="nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">How Many Superstars Are There in the NBA?</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../report/report.html"> 
+<span class="menu-text">Report</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-technical-details" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Technical details</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-technical-details">    
+        <li>
+    <a class="dropdown-item" href="../technical-details/data-collection/main.html">
+ <span class="dropdown-text">Data-collection</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../technical-details/data-cleaning/main.html">
+ <span class="dropdown-text">Data-cleaning</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../technical-details/eda/main.html">
+ <span class="dropdown-text">Exploratory Data Analysis</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../technical-details/unsupervised-learning/main.html">
+ <span class="dropdown-text">Unsupervised Learning</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../technical-details/supervised-learning/main.html">
+ <span class="dropdown-text">Supervised Learning</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../technical-details/progress-log.html">
+ <span class="dropdown-text">Progress Log</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../technical-details/llm-usage-log.html">
+ <span class="dropdown-text">LLM usage Log</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#to-do" id="toc-to-do" class="nav-link active" data-scroll-target="#to-do">To-do</a></li>
+  <li><a href="#sean-clavadetscher" id="toc-sean-clavadetscher" class="nav-link" data-scroll-target="#sean-clavadetscher">Sean Clavadetscher</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Progress log</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>This page logs the work on the project, stage by stage, with the main decisions made at each step and the reason for them. The full code, outputs and discussion are on the linked technical pages.</p>
+<section id="to-do" class="level2">
+<h2 class="anchored" data-anchor-id="to-do">To-do</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" checked="">Link the data on Google Drive from the Data Collection and Data Cleaning pages (neither data folder goes to GitHub)</label></li>
+<li><label><input type="checkbox" checked="">Add <code>data/processed-data/</code> to <code>.gitignore</code></label></li>
+<li><label><input type="checkbox" checked="">Update the LLM usage log</label></li>
+<li><label><input type="checkbox" checked="">Delete the template files (<code>instructions/</code>, <code>audio/</code>, <code>countries_population.csv</code> and the <code>instructions.qmd</code> file in each technical-details folder)</label></li>
+<li><label><input type="checkbox">Check the LLM usage log and the About me section on the landing page, and edit them to match my own account</label></li>
+<li><label><input type="checkbox">Check the literature-review citations against the papers</label></li>
+<li><label><input type="checkbox">Set the Google Drive data folder to “Anyone with the link”</label></li>
+<li><label><input type="checkbox">Commit and push to GitHub, then set up <code>build.sh</code> to deploy to Georgetown Domains</label></li>
+</ul>
+</section>
+<section id="sean-clavadetscher" class="level2">
+<h2 class="anchored" data-anchor-id="sean-clavadetscher">Sean Clavadetscher</h2>
+<p>Solo project: all roles (data collection, cleaning, analysis, modelling, report and website).</p>
+<p><strong>Project contribution log:</strong></p>
+<p><a href="../technical-details/data-collection/main.html">Data collection</a></p>
+<ul class="task-list">
+<li><label><input type="checkbox" checked="">Wrote <code>pull_nba.py</code>, which pulls player statistics for the 2020-21 to 2025-26 regular seasons from stats.nba.com through the <code>nba_api</code> package. Each season makes 26 endpoint calls: league player stats (totals, per 100 possessions, advanced, scoring), shot locations by zone, eight player-tracking measures (drives, passing, possessions, catch-and-shoot, pull-ups, defense, rebounding, speed/distance), all 11 offensive Synergy play types, hustle stats and defended field-goal percentage.</label></li>
+<li><label><input type="checkbox" checked="">Kept only players with more than 400 minutes in a season. The cutoff is set once, from the season totals, and applied to every endpoint, so every file covers the same players. Below about 400 minutes, per-possession rates are too noisy to describe a style.</label></li>
+<li><label><input type="checkbox" checked="">Saved each endpoint’s raw response unchanged to <code>data/raw-data/nba_stats/&lt;season&gt;/</code>, plus one merged file per season (<code>nba_skills_merged_&lt;season&gt;.csv</code>, one row per player). The only changes in the merge are the ones needed for one row per player: flattening the two-level shot-zone header, renaming the defended-FG player id, summing Synergy counts over a traded player’s teams, and combining the rows that the defense endpoint splits by position for some traded players. No rates are computed at this stage, so the raw data stay as the source reports them.</label></li>
+<li><label><input type="checkbox" checked="">Added retries with exponential backoff and a 1.5-second pause between calls, because stats.nba.com throttles fast clients and blocks most cloud IPs (the script has to run on a home or university network).</label></li>
+<li><label><input type="checkbox" checked="">Wrote <code>pull_mvp.py</code>, which scrapes MVP voting (points won, vote share, rank) from the Basketball-Reference award pages, because <code>nba_api</code> has no award voting. It makes one request per season with a 5-second pause, which respects the site’s robots.txt crawl delay, and also checks inside HTML comments for the table. Result: <code>mvp_voting_2020-21_to_2025-26.csv</code>.</label></li>
+</ul>
+<p><a href="../technical-details/data-cleaning/main.html">Data cleaning</a></p>
+<ul class="task-list">
+<li><label><input type="checkbox" checked="">Loaded the six merged files: 2,357 player-seasons with 500 columns. Checked that there are no duplicate player-seasons, every player has a possessions count (the denominator of every rate) and shot-zone attempts add up to total attempts.</label></li>
+<li><label><input type="checkbox" checked="">Missing values: the only ones that matter are in the Synergy play types, where the source leaves out a player who almost never ran that play type. Filled them with 0, since that is what an empty cell means there. The final table has no missing values.</label></li>
+<li><label><input type="checkbox" checked="">Converted counts to rates (per 100 of the player’s own possessions, or shares of field-goal attempts and play-type possessions), so the indicators describe <em>how</em> a player plays rather than <em>how much</em>.</label></li>
+<li><label><input type="checkbox" checked="">Selected 18 skill indicators in six skill areas from 30 candidates: dropped efficiency and outcome measures, dropped one of each pair with |r| &gt; 0.85, then trimmed each area to two to four indicators. The largest remaining |r| is 0.80, and 32 of the 153 pairs still correlate above 0.5, so there is shared structure for PCA without redundant pairs. The reason for each cut is written up in the <a href="../technical-details/data-cleaning/indicator-dictionary.html">indicator dictionary</a>.</label></li>
+<li><label><input type="checkbox" checked="">Added within-season z-scores for every indicator, because league style drifts from season to season.</label></li>
+<li><label><input type="checkbox" checked="">Kept points, PIE, ratings and true shooting as separate <code>out_</code> columns, outside the indicator set, so that “stars score more” is not built into the skill profiles.</label></li>
+<li><label><input type="checkbox" checked="">Counted values beyond |z| &gt; 3 but kept them all. They are real, unusual players, who are exactly the players the project is about.</label></li>
+<li><label><input type="checkbox" checked="">Joined the MVP voting on a normalised name key (accents, punctuation and suffixes removed). All 69 vote-getters matched; the only fix needed was Jimmy Butler III (2022-23). Built the three targets: <code>award_share</code> (regression), <code>got_votes</code> (binary) and <code>mvp_tier</code> (top3 / votes / none, multiclass).</label></li>
+<li><label><input type="checkbox" checked="">Saved <code>nba_skills_clean.csv</code> and <code>nba_skills_mvp.csv</code> to <code>data/processed-data/</code>.</label></li>
+</ul>
+<p><a href="../technical-details/eda/main.html">Exploratory data analysis</a></p>
+<ul class="task-list">
+<li><label><input type="checkbox" checked="">Univariate summaries and histograms for the 18 indicators. Most are right-skewed (blocks and box-outs the most) and three-point rate is bimodal (centres at 0). Tested <code>log1p</code> and square-root transforms, which bring most skewness under 0.5, and left the choice to the modelling pages as a sensitivity check.</label></li>
+<li><label><input type="checkbox" checked="">Season drift: one-way ANOVA across seasons is significant for 11 of the 18 indicators. The camera-tracked indicators <code>avg_speed</code> (F = 102) and <code>drives_100</code> jump in 2024-25, which looks like a change in the tracking system rather than in how players play. Showed that within-season z-scores remove the drift and min-max scaling does not, so all later pages use the z-scores.</label></li>
+<li><label><input type="checkbox" checked="">Correlations (Pearson): a ball-handler block and a big-man block, cutting across the six skill areas; 33 of 153 pairs above |r| = 0.5 and none above 0.81. Award share correlates most with usage (r = 0.26).</label></li>
+<li><label><input type="checkbox" checked="">MVP vote-getters against everyone else (Welch t-tests, and ANOVA across the three tiers): 14 of 18 indicators differ at p &lt; 0.05, usage the most (+2.2 SD). A chi-square test shows that vote-getters are concentrated in their season’s top usage quartile (p ≈ 2e-38). Inside the ballot, interior play separates the top 3 from the rest, because Jokić, Embiid and Antetokounmpo hold 12 of the 18 top-3 spots.</label></li>
+<li><label><input type="checkbox" checked="">Outliers: |z| &gt; 3 flags 12% of player-seasons and the IQR rule 27.5%; 68 player-seasons are extreme on two or more indicators, 23 of them vote-getters. None removed.</label></li>
+<li><label><input type="checkbox" checked="">Recorded implications for modelling: use the z-scores, and use precision, recall, F1, ROC-AUC and macro F1 instead of accuracy, because only 2.9% of player-seasons get votes. Saved <code>eda_indicator_summary.csv</code>.</label></li>
+</ul>
+<p><a href="../technical-details/unsupervised-learning/main.html">Unsupervised learning</a></p>
+<ul class="task-list">
+<li><label><input type="checkbox" checked="">PCA on the 18 z-scores: kept 4 components (Kaiser rule, 72.6% of variance). PC1 runs from perimeter to interior, PC2 measures on-ball load and creation, PC3 defensive activity and PC4 touches and disruption.</label></li>
+<li><label><input type="checkbox" checked="">t-SNE at perplexities 5, 30, 50 and 100, used for visualisation only. It separates small local groups more clearly than 2-D PCA, while only PCA keeps the distances between groups, so PCA scores are the clustering input.</label></li>
+<li><label><input type="checkbox" checked="">K-Means on the 4 PC scores, with <em>k</em> chosen by the elbow method and the silhouette score: <em>k</em> = 7 archetypes (the local silhouette peak, 0.256). On-ball creators and hub bigs hold 66 of the 69 vote-getters and all 18 top-3 finishes.</label></li>
+<li><label><input type="checkbox" checked="">Ward hierarchical clustering: the dendrogram supports three top-level groups (bigs, on-ball players, off-ball role players). Cross-tabulations show it agrees with K-Means at <em>k</em> = 3 (90% of player-seasons in the matching cluster) and less at <em>k</em> = 7 (73%). Compared average and complete linkage; average linkage chains into one giant cluster.</label></li>
+<li><label><input type="checkbox" checked="">DBSCAN (<code>eps</code> = 1.3 from the k-distance knee, <code>min_samples</code> = 8): one dense cluster plus 3.4% noise. It does not find archetypes, but the noise set holds 16 of the 18 top-3 finishes, so it works as an outlier detector for MVP-level profiles.</label></li>
+<li><label><input type="checkbox" checked="">Superstar-tier analysis: usage inside the creator pool has one long tail and no second bump (no gap). A second K-Means on seven load indicators inside the creator pool (<em>k</em> = 5 from the elbow) gives two small “engine” clusters (17.5 player-seasons per season, 16 of 18 top-3 finishes), and their overlap with DBSCAN noise is a core of about 5 per season. Conclusion: no separate superstar cluster; the clusters are role groups in which MVP candidates are concentrated.</label></li>
+<li><label><input type="checkbox" checked="">Saved <code>player_clusters.csv</code> (PC scores, t-SNE coordinates and all cluster labels, with no MVP columns, so nothing leaks into the supervised page).</label></li>
+</ul>
+<p><a href="../technical-details/supervised-learning/main.html">Supervised learning</a></p>
+<ul class="task-list">
+<li><label><input type="checkbox" checked="">Built 27 features: 18 skill z-scores, 4 context features (games, minutes, team win %, and games short of 65 in the seasons since the 65-game rule) and 5 outcomes (PIE, true shooting, offensive, defensive and net rating). Dropped points per 100 (|r| = 0.95 with usage) and plus-minus (0.995 with net rating).</label></li>
+<li><label><input type="checkbox" checked="">Validation: trained on 2020-21 to 2023-24 and tested on 2024-25 and 2025-26, splitting by season because MVP voting is a contest within one season. Hyperparameters and the final model of each task were chosen by 5-fold cross-validation on the training seasons, so the test seasons were used only once.</label></li>
+<li><label><input type="checkbox" checked="">Feature selection: compared four feature sets with fixed models and checked random forest importances. Style alone predicts votes well above chance (logistic ROC-AUC 0.975); context adds the most (F1 0.56 to 0.71); PIE is the most important single feature. Kept all 27.</label></li>
+<li><label><input type="checkbox" checked="">Regression (<code>award_share</code>): compared a mean baseline, linear regression, kNN, a decision tree, a random forest and gradient boosting. Linear regression fails (test R² 0.150) because 97% of the target is zero. Gradient boosting, chosen by cross-validation, reaches test R² 0.670; the random forest reaches 0.796.</label></li>
+<li><label><input type="checkbox" checked="">Binary (<code>got_votes</code>): compared five classifiers against two baselines. Logistic regression is best (test F1 0.765, ROC-AUC 0.996, against F1 0.455 for the top-12 usage rule). Main drivers are PIE, team success, minutes and efficiency, and missing games under the 65-game rule.</label></li>
+<li><label><input type="checkbox" checked="">Multiclass (<code>mvp_tier</code>): multinomial logistic regression is best (test macro F1 0.840 against 0.467 for the usage baseline). A depth-3 decision tree shows the rules: extreme PIE decides the tier, on-ball style decides who among the productive players gets votes.</label></li>
+<li><label><input type="checkbox" checked="">Supervised count (predictions for every season from 6-fold cross-validation with one season per fold): about 10 players per season have a better-than-even chance of votes, about 5 have at least a 0.9 chance, and the top-3 probability drops sharply after the top 2 or 3. Only seven players reach P(top3) ≥ 0.25 in any season. Saved <code>supervised_predictions.csv</code>.</label></li>
+</ul>
+<p><a href="../report/report.html">Report</a></p>
+<ul class="task-list">
+<li><label><input type="checkbox" checked="">Drafted the non-technical report from the processed files and the supervised predictions: eight figures and a season-by-season table comparing the model’s MVP pick with the actual MVP.</label></li>
+</ul>
+<p>Technical pages checked against the course instructions</p>
+<ul class="task-list">
+<li><label><input type="checkbox" checked="">Wrote the <a href="../technical-details/data-collection/main.html">Data collection</a> page in the suggested four-part structure (introduction, methods, code, summary): data sources and documentation links, the API and scraping methods, both scripts in full with explanations, executed cells that describe the raw files (file inventory, structure, data types, missing values, MVP table checks), how the three targets come from the raw data, challenges, benchmarks and next steps.</label></li>
+<li><label><input type="checkbox" checked="">Added to the <a href="../technical-details/data-cleaning/main.html">Data cleaning</a> page: a missing-value heatmap before and after filling, a distributions and normalisation section (skewness, before-and-after plots of within-season standardisation), a subsetting section with a before-and-after <code>describe()</code> of raw counts against rates, a data types section (including the conversion of tied MVP ranks such as <code>13T</code>), and links to the raw and processed data. Corrected which Synergy play types are most often empty (post-ups and off-screen plays). Re-ran the notebook; the processed files came out byte-for-byte identical.</label></li>
+<li><label><input type="checkbox" checked="">Added a data preprocessing summary (scaling, feature selection, encoding of categorical variables, class imbalance) to the <a href="../technical-details/supervised-learning/main.html">Supervised learning</a> page.</label></li>
+<li><label><input type="checkbox" checked="">Removed the course-instructions block from the cleaning, EDA, unsupervised and supervised pages.</label></li>
+</ul>
+<p><a href="../index.html">Landing page</a> and clean-up</p>
+<ul class="task-list">
+<li><label><input type="checkbox" checked="">Wrote the landing page: introduction, motivation, seven research questions linked to the pages that answer them, a literature review with nine academic citations in <code>assets/references.bib</code>, a methods overview and an About me section.</label></li>
+<li><label><input type="checkbox" checked="">Rewrote the <a href="../technical-details/llm-usage-log.html">LLM usage log</a> to describe how Claude was used at each stage and what I decided myself.</label></li>
+<li><label><input type="checkbox" checked="">Clean-up: added <code>data/processed-data/</code> to <code>.gitignore</code>, removed the <code>instructions/</code> folder and its navbar item, the per-page <code>instructions.qmd</code> files, the audio files and <code>resources: audio</code> in <code>_quarto.yml</code>, and the template’s sample <code>countries_population.csv</code>. Renamed the site title from the template’s. Re-rendered the whole site to confirm it builds.</label></li>
+<li><label><input type="checkbox" checked="">Simplified every page to methods covered in the course. Removed the KMO test, Mann-Whitney and Kruskal-Wallis tests, effect sizes (Cohen’s <em>d</em>, rank-biserial, eta²), Holm correction, Spearman correlation and Mahalanobis outliers from the cleaning and EDA pages; Tucker congruence, trustworthiness, Calinski-Harabasz, Davies-Bouldin, bootstrap stability, the adjusted Rand index and the Gaussian mixture from the unsupervised page; and the hurdle and ordinal models, ridge, Lasso, SVM, naive Bayes, nested leave-one-season-out CV, player-grouped CV, permutation importance, partial dependence, average precision and log loss from the supervised page. Re-ran every notebook. The processed data and cluster files came out unchanged; the supervised predictions and the report numbers were updated.</label></li>
+</ul>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
