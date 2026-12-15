@@ -36,7 +36,7 @@ There are three reasons the question is worth answering with data.
 The broad question, *is NBA superstardom a distinct statistical tier, and if so, how many players are in it each season?*, breaks into seven smaller questions. Each links to the page that answers it.
 
 1. **Which few dimensions summarise how NBA players play?** Does PCA on style indicators recover interpretable axes such as perimeter against interior play, on-ball creation and defensive activity? ([Unsupervised learning](technical-details/unsupervised-learning/main.ipynb))
-2. **Do players fall into distinct style archetypes, and how robust are they?** Do K-Means, hierarchical clustering and DBSCAN agree, and how stable are the clusters under resampling? ([Unsupervised learning](technical-details/unsupervised-learning/main.ipynb))
+2. **Do players fall into distinct style archetypes, and how robust are they?** Do K-Means, hierarchical clustering and DBSCAN agree? ([Unsupervised learning](technical-details/unsupervised-learning/main.ipynb))
 3. **Do elite players form a cluster of their own,** or do they sit at the edges of larger role groups? ([Unsupervised learning](technical-details/unsupervised-learning/main.ipynb))
 4. **How do MVP vote-getters differ from everyone else in style?** Which indicators separate them, and which separate the top three from the rest of the ballot? ([EDA](technical-details/eda/main.ipynb))
 5. **What turns a star role into a star season?** How much do availability, team success and production add to style when predicting MVP votes? ([Supervised learning](technical-details/supervised-learning/main.ipynb))

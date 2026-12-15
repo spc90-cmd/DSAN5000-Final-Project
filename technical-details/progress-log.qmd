@@ -10,10 +10,10 @@ This page logs the work on the project, stage by stage, with the main decisions 
 * [x] Add `data/processed-data/` to `.gitignore`
 * [x] Update the LLM usage log
 * [x] Delete the template files (`instructions/`, `audio/`, `countries_population.csv` and the `instructions.qmd` file in each technical-details folder)
-* [ ] Check the LLM usage log and the About me section on the landing page, and edit them to match my own account
-* [ ] Check the literature-review citations against the papers
-* [ ] Set the Google Drive data folder to "Anyone with the link"
-* [ ] Commit and push to GitHub, then set up `build.sh` to deploy to Georgetown Domains
+* [x] Check the LLM usage log and the About me section on the landing page, and edit them to match my own account
+* [x] Check the literature-review citations against the papers
+* [x] Set the Google Drive data folder to "Anyone with the link"
+* [x] Commit and push to GitHub, then set up `build.sh` to deploy to Georgetown Domains
 
 ## Sean Clavadetscher
 
