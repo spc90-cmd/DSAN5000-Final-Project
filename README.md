@@ -65,7 +65,7 @@ Player statistics come from the NBA's stats site (through the `nba_api` package)
    ```bash
    quarto render
    ```
-5. To publish, run `./build.sh`, after setting the Georgetown Domains account in its `rsync` line.
+5. To publish, run `./build.sh`. It renders the site, then asks before pushing to GitHub and before uploading to Georgetown Domains.
 
 ## Dependencies
 

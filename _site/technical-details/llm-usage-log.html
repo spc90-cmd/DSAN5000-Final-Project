@@ -170,15 +170,9 @@ div.csl-indent {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#use-by-stage" id="toc-use-by-stage" class="nav-link active" data-scroll-target="#use-by-stage">Use by stage</a>
-  <ul class="collapse">
-  <li><a href="#planning-and-brainstorming" id="toc-planning-and-brainstorming" class="nav-link" data-scroll-target="#planning-and-brainstorming">Planning and brainstorming</a></li>
-  <li><a href="#data-collection" id="toc-data-collection" class="nav-link" data-scroll-target="#data-collection">Data collection</a></li>
-  <li><a href="#data-cleaning-eda-and-modelling" id="toc-data-cleaning-eda-and-modelling" class="nav-link" data-scroll-target="#data-cleaning-eda-and-modelling">Data cleaning, EDA and modelling</a></li>
+  <li><a href="#planning-and-brainstorming" id="toc-planning-and-brainstorming" class="nav-link active" data-scroll-target="#planning-and-brainstorming">Planning and brainstorming</a></li>
+  <li><a href="#coding" id="toc-coding" class="nav-link" data-scroll-target="#coding">Coding</a></li>
   <li><a href="#report-and-website" id="toc-report-and-website" class="nav-link" data-scroll-target="#report-and-website">Report and website</a></li>
-  <li><a href="#writing-support" id="toc-writing-support" class="nav-link" data-scroll-target="#writing-support">Writing support</a></li>
-  </ul></li>
-  <li><a href="#how-i-checked-the-output" id="toc-how-i-checked-the-output" class="nav-link" data-scroll-target="#how-i-checked-the-output">How I checked the output</a></li>
   <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
   </ul>
 </nav>
@@ -207,8 +201,6 @@ div.csl-indent {
 
 <p>This page records how AI tools were used in this project, as the course requires. In short: I used <strong>Claude (Anthropic)</strong> throughout my project to aid and assist me in bringing this idea to life.</p>
 <p>Citation key for Claude in <code>assets/references.bib</code>: <code>@claude_code</code>.</p>
-<section id="use-by-stage" class="level2">
-<h2 class="anchored" data-anchor-id="use-by-stage">Use by stage</h2>
 <section id="planning-and-brainstorming" class="level3">
 <h3 class="anchored" data-anchor-id="planning-and-brainstorming">Planning and brainstorming</h3>
 <ul>
@@ -217,42 +209,24 @@ div.csl-indent {
 <li>Compiled a checklist of the course requirements from the template’s instruction pages.</li>
 </ul>
 </section>
-<section id="data-collection" class="level3">
-<h3 class="anchored" data-anchor-id="data-collection">Data collection</h3>
+<section id="coding" class="level3">
+<h3 class="anchored" data-anchor-id="coding">Coding</h3>
 <ul>
-<li>Assisted me <code>pull_nba.py</code> (the <code>nba_api</code> calls for 26 endpoints per season, retries and rate limiting, merging to one row per player) and <code>pull_mvp.py</code> (the Basketball-Reference MVP voting scraper).</li>
-<li>Wrote the Data Collection page text and the cells that describe the raw files.</li>
-</ul>
-</section>
-<section id="data-cleaning-eda-and-modelling" class="level3">
-<h3 class="anchored" data-anchor-id="data-cleaning-eda-and-modelling">Data cleaning, EDA and modelling</h3>
-<ul>
-<li>Wrote the code in the <a href="../technical-details/data-cleaning/main.html">Data cleaning</a>, <a href="../technical-details/eda/main.html">EDA</a>, <a href="../technical-details/unsupervised-learning/main.html">Unsupervised learning</a> and <a href="../technical-details/supervised-learning/main.html">Supervised learning</a> notebooks, ran them, and drafted the explanatory text between the cells.</li>
-<li>Proposed options at decision points (which indicators to keep, how to scale them, the number of clusters, the validation scheme, the models to compare). I chose among them.</li>
-<li>Explained methods and results when I asked about them.</li>
+<li>Recommended packages and functions within certain packages when I was trying to complete a task</li>
+<li>Helped to fix any bugs or error messages that would pop up along the way</li>
+<li>Recommended alternative options where code could be organized/written in a more efficient manner</li>
+<li>Put comments on what was happening in the code</li>
 </ul>
 </section>
 <section id="report-and-website" class="level3">
 <h3 class="anchored" data-anchor-id="report-and-website">Report and website</h3>
 <ul>
-<li>Drafted the <a href="../report/report.html">Report</a>, including the code for its figures, and the landing page with its literature review. <!-- Sean: check each citation in the literature review against the paper itself before submitting. --></li>
-<li>Filled in the <a href="../technical-details/progress-log.html">Progress log</a> from the work done at each stage.</li>
-<li>Did the clean-up before submission (removing template instructions and audio files, updating <code>.gitignore</code> and <code>_quarto.yml</code>).</li>
-</ul>
-</section>
-<section id="writing-support" class="level3">
-<h3 class="anchored" data-anchor-id="writing-support">Writing support</h3>
-<ul>
-<li>Proofreading and rewording for plain language, especially on the report page.</li>
-<li>Commenting code and writing docstrings.</li>
-</ul>
-</section>
-</section>
-<section id="how-i-checked-the-output" class="level2">
-<h2 class="anchored" data-anchor-id="how-i-checked-the-output">How I checked the output</h2>
-<ul>
-<li>Every notebook was run from start to finish, and the figures and numbers on the report come directly from the saved data files rather than being typed in.</li>
-<li>I read each page and asked for corrections where the text didn’t match the results or my understanding. <!-- Sean: add anything else you did to check the work, for example re-running a notebook yourself or reading a method's documentation. --></li>
+<li>The Literature found was found and summarized using Claude. Summaries of these are articles were concatenated together to come up with the Methods and the Literature review portions of the Home page</li>
+<li>Helped me label figures in the report</li>
+<li>Helped me add in Markdown emphasis notation, bolding and italicizing, in order to make key points pop</li>
+<li>Helped make tables out of bullet pointed information in Markdown so that I could effectively visualize to the viewer how different things were related to each other</li>
+<li>For each of the technical portions under Technical Details, I used AI to draft the text portions used throughout each page</li>
+<li>As this was my first independent technical report I had AI help me structure each of the technical sections to be in the best academic format</li>
 </ul>
 </section>
 <section id="references" class="level2">

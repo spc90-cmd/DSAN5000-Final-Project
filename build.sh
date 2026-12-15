@@ -42,17 +42,12 @@ else
     echo NOT PUSHING TO GTIHUB!
 fi
 
-
-
-
-
-
-
-# PUSH WEBSITE TO GU DOMAINS 
-# printf 'Would you like to push to GU domains? (y/n)? '
-# read answer
-# if [ "$answer" != "${answer#[Yy]}" ] ;then 
-#     rsync -alvr --delete _site/* jfhgeorg@gtown.reclaimhosting.com:/home/jfhgeorg/public_html/dsan-5000/
-# else
-#     echo NOT PUSHING TO GU DOMAINS!
-# fi
+# PUSH WEBSITE TO GU DOMAINS
+# --delete removes anything in the remote DSAN5000 folder that is not in _site
+printf 'Would you like to push to GU domains? (y/n)? '
+read answer
+if [ "$answer" != "${answer#[Yy]}" ] ;then
+    rsync -alvr --delete _site/ oozirveecgo@gtown.reclaimhosting.com:/home/oozirveecgo/public_html/DSAN5000/
+else
+    echo NOT PUSHING TO GU DOMAINS!
+fi
